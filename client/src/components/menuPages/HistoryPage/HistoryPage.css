@@ -1,7 +1,7 @@
 .history-page {
   min-height: 60vh;
   padding: 48px 24px 64px;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .history-page__content {
@@ -11,9 +11,9 @@
 
 .history-page h1 {
   margin-bottom: 36px;
-  color: #333;
-  font-size: 32px;
-  line-height: 1.25;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-6xl);
+  line-height: var(--line-height-tight);
 }
 
 .history-timeline {
@@ -26,11 +26,11 @@
   position: relative;
   overflow: hidden;
   padding: 28px 32px;
-  border: 1px solid #e1e5e9;
+  border: 1px solid var(--color-border);
   border-left: 5px solid var(--color-coral);
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 8px 24px rgba(51, 51, 51, 0.06);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
 }
 
 .history-period__header {
@@ -39,39 +39,39 @@
   gap: 16px;
   margin-bottom: 18px;
   padding-bottom: 14px;
-  border-bottom: 1px solid #edf0f2;
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .history-period__years {
   flex-shrink: 0;
-  color: #d32f2f;
-  font-size: 14px;
-  font-weight: 700;
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .history-period h2 {
-  color: #333;
-  font-size: 24px;
-  line-height: 1.25;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-3xl);
+  line-height: var(--line-height-tight);
 }
 
 .history-period p {
   max-width: 900px;
   margin-top: 12px;
-  color: #4b4b4b;
-  font-size: 16px;
-  line-height: 1.75;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-relaxed);
 }
 
 .history-period__highlight {
   margin-top: 18px !important;
   padding: 16px 20px;
-  border-radius: 8px;
-  background: #fceaea;
-  color: #8f1717 !important;
-  font-weight: 600;
+  border-radius: var(--radius-md);
+  background: var(--color-danger-surface);
+  color: var(--color-danger-strong) !important;
+  font-weight: var(--font-weight-semibold);
 }
 
 @media (max-width: 640px) {
@@ -90,6 +90,6 @@
   }
 
   .history-period h2 {
-    font-size: 21px;
+    font-size: var(--font-size-2xl);
   }
 }

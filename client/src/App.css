@@ -1,11 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 
-:root {
-  --color-primary: #d32f2f;
-  --color-primary-hover: #b71c1c;
-  --color-text: #333333;
-  --color-bg-light: #f9f9f9;
-  --font-main: "Inter", system-ui, -apple-system, sans-serif;
+html {
+  font-size: 112.5%;
 }
 
 * {
@@ -15,10 +11,11 @@
 }
 
 body {
-  font-family: var(--font-main);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-base);
   color: var(--color-text);
-  background-color: #ffffff;
-  line-height: 1.5;
+  background-color: var(--color-background);
+  line-height: var(--line-height-base);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -34,6 +31,7 @@ ul {
 
 button {
   font-family: inherit;
+  font-size: inherit;
   cursor: pointer;
   border: none;
   background: none;

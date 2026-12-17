@@ -8,26 +8,26 @@
 .appointment-form h2 {
   width: min(100%, 860px);
   margin: 12px auto 1.5rem;
-  font-size: 1.75rem;
+  font-size: var(--font-size-5xl);
   text-align: left;
 }
 
 .appointment-error {
-  color: #d32f2f;
-  background: #ffebee;
+  color: var(--color-danger);
+  background: var(--color-error-surface);
   padding: 12px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   margin-bottom: 1rem;
-  font-size: 0.95rem;
+  font-size: var(--font-size-md);
 }
 
 .appointment-message {
-  color: #2e7d32;
-  background: #e8f5e9;
+  color: var(--color-success);
+  background: var(--color-success-surface);
   padding: 12px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   margin-bottom: 1rem;
-  font-size: 0.95rem;
+  font-size: var(--font-size-md);
 }
 
 .appointment-layout {
@@ -42,7 +42,7 @@
 }
 
 .col-doctors h3 {
-  font-size: 1.5rem;
+  font-size: var(--font-size-3xl);
   margin-bottom: 1rem;
   text-align: center;
 }
@@ -64,8 +64,8 @@
 
 .filters label span {
   display: block;
-  font-size: 0.85rem;
-  color: #666;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
   margin-bottom: 4px;
 }
 
@@ -73,9 +73,9 @@
 .filters select {
   width: 100%;
   padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 0.9rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-xs);
+  font-size: var(--font-size-sm);
 }
 
 .filters .search-filter {
@@ -87,7 +87,7 @@
 .filters .search-filter svg {
   position: absolute;
   left: 12px;
-  color: #777;
+  color: var(--color-text-faint);
   pointer-events: none;
 }
 
@@ -96,8 +96,8 @@
 }
 
 .no-results {
-  color: #d32f2f;
-  font-size: 0.9rem;
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
   margin-bottom: 1rem;
 }
 
@@ -122,9 +122,9 @@
   align-items: center;
   width: 100%;
   padding: 16px 20px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  background: #fff;
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
   cursor: pointer;
   text-align: left;
   box-sizing: border-box;
@@ -136,17 +136,17 @@
 
 .doctor-card:hover {
   border-color: var(--color-lilac);
-  box-shadow: 0 2px 8px rgba(166, 157, 205, 0.2);
+  box-shadow: 0 2px 8px rgb(var(--color-lavender-rgb) / 20%);
 }
 
 .doctor-card.selected {
   border-color: var(--color-lilac);
-  background: rgba(166, 157, 205, 0.1);
+  background: rgb(var(--color-lavender-rgb) / 10%);
 }
 
 .doctor-info strong {
-  font-size: 0.95rem;
-  color: #333;
+  font-size: var(--font-size-md);
+  color: var(--color-text-primary);
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -155,8 +155,8 @@
 
 .doctor-info p {
   margin: 2px 0;
-  font-size: 0.85rem;
-  color: #666;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -170,14 +170,14 @@
 }
 
 .date-block {
-  border: 1px solid #ddd;
-  border-radius: 8px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-md);
   overflow: hidden;
 }
 
 .date-header {
   padding: 10px;
-  background: #f5f5f5;
+  background: var(--color-surface-muted);
 }
 
 .date-btn {
@@ -187,16 +187,16 @@
   background: none;
   cursor: pointer;
   text-align: left;
-  font-weight: 600;
-  color: #333;
-  font-size: 0.95rem;
-  border-radius: 4px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+  border-radius: var(--radius-xs);
   transition: background 0.2s;
 }
 
 .date-btn.selected {
   background: var(--color-lilac);
-  color: #fff;
+  color: var(--color-text-inverse);
 }
 
 .slots-row {
@@ -208,18 +208,18 @@
 
 .slot-btn {
   padding: 6px 12px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  background: #fff;
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-xs);
+  background: var(--color-surface);
   cursor: pointer;
-  font-size: 0.85rem;
-  color: #333;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-primary);
   transition: all 0.2s;
 }
 
 .slot-btn:hover {
   border-color: var(--color-lilac);
-  background: rgba(166, 157, 205, 0.1);
+  background: rgb(var(--color-lavender-rgb) / 10%);
 }
 
 .schedule-modal-backdrop {
@@ -245,8 +245,8 @@
   flex-direction: column;
   padding: 20px;
   border: 1px solid var(--color-lilac);
-  border-radius: 16px;
-  background: #fff;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
   box-sizing: border-box;
 }
@@ -260,7 +260,7 @@
   overscroll-behavior: contain;
   margin: 0 8px;
   padding: 4px 12px 4px 0;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   scrollbar-gutter: stable;
   box-sizing: border-box;
 }
@@ -271,17 +271,17 @@
   align-items: center;
   gap: 4px;
   margin: 0 0 16px;
-  font-size: 1.5rem;
+  font-size: var(--font-size-3xl);
   text-align: center;
 }
 
 .schedule-doctor-info {
   margin: 0 8px 16px;
   padding: 12px 16px;
-  border: 1px solid rgba(166, 157, 205, 0.4);
-  border-radius: 8px;
-  background: rgba(166, 157, 205, 0.06);
-  color: #555;
+  border: 1px solid rgb(var(--color-lavender-rgb) / 40%);
+  border-radius: var(--radius-md);
+  background: rgb(var(--color-lavender-rgb) / 6%);
+  color: var(--color-text-subtle);
 }
 
 .schedule-doctor-info p {
@@ -294,9 +294,9 @@
 
 .schedule-doctor-name {
   margin-bottom: 8px;
-  color: #333;
-  font-size: 1.1rem;
-  font-weight: 600;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
   overflow-wrap: anywhere;
 }
 
@@ -308,10 +308,10 @@
   width: 42px;
   height: 42px;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: transparent;
   color: var(--color-lilac);
-  font-size: 1.8rem;
+  font-size: var(--font-size-5xl);
   line-height: 1;
   cursor: pointer;
 }
@@ -332,17 +332,17 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 0.9rem;
-  font-weight: 500;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
 }
 
 .appointment-form form input,
 .appointment-form form select,
 .appointment-form form textarea {
   padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 0.95rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-xs);
+  font-size: var(--font-size-md);
 }
 
 .appointment-form form textarea {
@@ -354,11 +354,11 @@
   margin-top: 8px;
   padding: 10px;
   background: var(--color-lilac);
-  color: #fff;
+  color: var(--color-text-inverse);
   border: none;
-  border-radius: 4px;
-  font-size: 1rem;
-  font-weight: 500;
+  border-radius: var(--radius-xs);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
 }
 
@@ -375,16 +375,16 @@
   margin-top: 8px;
   padding: 10px;
   border: 1px solid var(--color-lilac);
-  border-radius: 4px;
-  background: #fff;
+  border-radius: var(--radius-xs);
+  background: var(--color-surface);
   color: var(--color-lilac);
-  font-size: 1rem;
-  font-weight: 500;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
 }
 
 .appointment-back-button:hover {
-  background: rgba(166, 157, 205, 0.1);
+  background: rgb(var(--color-lavender-rgb) / 10%);
 }
 
 @media (max-width: 600px) {

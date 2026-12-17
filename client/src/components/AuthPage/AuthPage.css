@@ -3,7 +3,7 @@
   min-height: 60vh;
   place-items: center;
   padding: 48px 20px;
-  background: #f9f9f9;
+  background: var(--color-surface-subtle);
 }
 
 .auth-card {
@@ -12,32 +12,32 @@
   gap: 18px;
   padding: 32px;
   border: 1px solid #e8e8e8;
-  border-radius: 16px;
-  background: #fff;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
   box-shadow: 0 8px 28px rgb(0 0 0 / 6%);
 }
 
 .auth-card h1 {
-  font-size: 1.6rem;
-  line-height: 1.25;
+  font-size: var(--font-size-4xl);
+  line-height: var(--line-height-tight);
 }
 
 .auth-card__description {
-  color: #666;
+  color: var(--color-text-muted);
 }
 
 .auth-card__field {
   display: grid;
   gap: 7px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 .auth-card__field input {
   width: 100%;
   min-height: 46px;
   padding: 10px 12px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
   font: inherit;
 }
 
@@ -48,11 +48,11 @@
 
 .auth-card__submit {
   min-height: 46px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--color-coral);
-  color: white;
+  color: var(--color-text-inverse);
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .auth-card__submit:hover:not(:disabled) {
@@ -65,7 +65,7 @@
 }
 
 .auth-card__error {
-  color: #b42318;
+  color: var(--color-error-text);
 }
 
 .auth-card__switch {
@@ -76,7 +76,7 @@
 .auth-card__home {
   color: var(--color-lilac);
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   text-decoration: underline;
 }
 

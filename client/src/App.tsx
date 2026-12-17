@@ -6,7 +6,6 @@ import Footer from "./components/Footer/Footer.tsx";
 import "./App.css";
 import MainNav from "./components/MainNav/MainNav.tsx";
 import HeroSection from "./components/HeroSection/HeroSection.tsx";
-import "./styles/variables.css";
 import AppointmentForm from "./components/AppointmentForm/AppointmentForm.tsx";
 import LKPage from "./components/LKPage/LKPage.tsx";
 import NotFoundPage from "./components/NotFoundPage/NotFoundPage.tsx";
