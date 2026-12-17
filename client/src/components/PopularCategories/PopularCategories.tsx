@@ -4,16 +4,16 @@ import "./PopularCategories.css";
 
 const PopularServices: React.FC = () => {
   const services = [
-    { title: "Услуги", icon: "🩺", path: "/uslugi" },
+    { title: "Услуги", icon: "/images/stetoscope.jpeg", path: "/uslugi" },
     {
       title: "Виды медицинской помощи",
-      icon: "🏥",
+      icon: "/images/hospital.jpeg",
       path: "/vidy-meditsinskoy-pomoshchi",
     },
-    { title: "Специалисты", icon: "👨‍⚕️", path: "/specialists" },
+    { title: "Специалисты", icon: "/images/specialists.jpeg", path: "/specialists" },
     {
       title: "Правила записи на прием",
-      icon: "📅",
+      icon: "/images/calendar.jpeg",
       path: "/pravila-zapisi-na-priem",
     },
   ];
@@ -27,7 +27,7 @@ const PopularServices: React.FC = () => {
             key={service.path}
             className="category-card"
           >
-            <span className="category-icon">{service.icon}</span>
+            <img className="category-icon" src={service.icon} alt="" />
             <span className="category-name">{service.title}</span>
           </Link>
         ))}
