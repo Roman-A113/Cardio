@@ -1,0 +1,27 @@
+import type { Specialist } from "@/types/Specialist";
+
+type Props = {
+    doctor: Specialist;
+    selected: boolean;
+    onSelect: (doctor: Specialist) => void;
+};
+
+export function DoctorCard({ doctor, selected, onSelect }: Props) {
+    return (
+        <li>
+            <button
+                type="button"
+                onClick={() => onSelect(doctor)}
+                className={`doctor-card ${selected ? "selected" : ""}`}
+            >
+                <div className="doctor-info">
+                    <strong>
+                        {doctor.lastName} {doctor.firstName} {doctor.middleName}
+                    </strong>
+                    <p>{doctor.position}</p>
+                    <p>{doctor.specialty}</p>
+                </div>
+            </button>
+        </li>
+    );
+}
