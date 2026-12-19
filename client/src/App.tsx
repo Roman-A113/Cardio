@@ -1,6 +1,6 @@
 import React from "react";
-import Header from "./components/Header/Header.tsx";
-import Footer from "./components/Footer/Footer.tsx";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 import "./App.css";
 import MainNav from "./components/MainNav/MainNav.tsx";
 import SiteSearchIndex from "./components/SiteSearchIndex/SiteSearchIndex.tsx";
