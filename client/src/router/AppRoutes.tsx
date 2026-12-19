@@ -17,7 +17,7 @@ import MedicalTourismPage from "@/components/menuPages/MedicalTourismPage/Medica
 import SpecialistsPage from "@/components/menuPages/SpecialistsPage/SpecialistsPage.tsx";
 import AppointmentForm from "@/components/AppointmentForm";
 import AuthPage from "@/components/AuthPage";
-import LKPage from "@/components/LKPage/LKPage.tsx";
+import LKPage from "@/components/LKPage";
 import SiteSearchResults from "@/components/SiteSearchResults/SiteSearchResults.tsx";
 import NotFoundPage from "@/components/NotFoundPage/NotFoundPage.tsx";
 
