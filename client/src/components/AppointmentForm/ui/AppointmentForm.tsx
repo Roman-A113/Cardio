@@ -1,14 +1,14 @@
 "use client";
 
 import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
-import type {DoctorSlot} from "@/types/Appointment";
-import type {Specialist} from "@/types/Specialist";
-import {useDoctors} from "./useDoctors";
-import {useProfile} from "./useProfile";
-import {useDoctorSchedule} from "./useDoctorSchedule";
-import {DoctorFilters} from "./DoctorFilters";
-import {DoctorList} from "./DoctorList";
-import {ScheduleModal} from "./ScheduleModal";
+import type {DoctorSlot} from "@/types/Appointment.ts";
+import type {Specialist} from "@/types/Specialist.ts";
+import {useDoctors} from "../model/useDoctors.ts";
+import {useProfile} from "../model/useProfile.ts";
+import {useDoctorSchedule} from "../model/useDoctorSchedule.ts";
+import {DoctorFilters} from "./DoctorFilters.tsx";
+import {DoctorList} from "./DoctorList.tsx";
+import {ScheduleModal} from "./ScheduleModal.tsx";
 import "./AppointmentForm.css";
 
 export default function AppointmentForm() {

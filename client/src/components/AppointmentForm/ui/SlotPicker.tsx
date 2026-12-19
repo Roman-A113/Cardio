@@ -1,6 +1,6 @@
-import type { DoctorSlot } from "@/types/Appointment";
-import type { AvailableDate } from "./useDoctorSchedule";
-import { formatDateRu, formatSlotTime } from "./utils";
+import type { DoctorSlot } from "@/types/Appointment.ts";
+import type { AvailableDate } from "../model/useDoctorSchedule.ts";
+import { formatDateRu, formatSlotTime } from "../lib/utils.ts";
 
 type Props = {
     days: AvailableDate[];

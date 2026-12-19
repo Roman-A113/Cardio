@@ -1,4 +1,4 @@
-import type { Specialist } from "@/types/Specialist";
+import type { Specialist } from "@/types/Specialist.ts";
 
 export const formatSlotTime = (iso: string) =>
     new Date(iso).toLocaleTimeString("ru-RU", {

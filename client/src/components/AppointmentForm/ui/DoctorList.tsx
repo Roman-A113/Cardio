@@ -1,5 +1,5 @@
-import type { Specialist } from "@/types/Specialist";
-import { DoctorCard } from "./DoctorCard";
+import type { Specialist } from "@/types/Specialist.ts";
+import { DoctorCard } from "./DoctorCard.tsx";
 
 type Props = {
     doctors: Specialist[];

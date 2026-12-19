@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
-import type { DoctorSlot } from "@/types/Appointment";
-import type { Specialist } from "@/types/Specialist";
-import type { AvailableDate } from "./useDoctorSchedule";
-import { DoctorScheduleInfo } from "./DoctorScheduleInfo";
-import { SlotPicker } from "./SlotPicker";
-import { PatientForm } from "./PatientForm";
+import type { DoctorSlot } from "@/types/Appointment.ts";
+import type { Specialist } from "@/types/Specialist.ts";
+import type { AvailableDate } from "../model/useDoctorSchedule.ts";
+import { DoctorScheduleInfo } from "./DoctorScheduleInfo.tsx";
+import { SlotPicker } from "./SlotPicker.tsx";
+import { PatientForm } from "./PatientForm.tsx";
 
 type Props = {
     doctor: Specialist;

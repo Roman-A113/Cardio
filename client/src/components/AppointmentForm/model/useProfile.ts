@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ApiError, api } from "@/lib/api";
+import { ApiError, api } from "@/lib/api.ts";
 
 type ProfileDefaults = {
     patientName: string;

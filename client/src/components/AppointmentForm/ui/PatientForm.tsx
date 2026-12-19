@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { api } from "@/lib/api";
-import type { CreateAppointmentDto } from "@/types/Appointment";
-import type { Specialist } from "@/types/Specialist";
-import { DoctorScheduleInfo } from "./DoctorScheduleInfo";
-import { formatDateRu, formatSlotTime } from "./utils";
+import { api } from "@/lib/api.ts";
+import type { CreateAppointmentDto } from "@/types/Appointment.ts";
+import type { Specialist } from "@/types/Specialist.ts";
+import { DoctorScheduleInfo } from "./DoctorScheduleInfo.tsx";
+import { formatDateRu, formatSlotTime } from "../lib/utils.ts";
 
 type FormState = {
     patientName: string;

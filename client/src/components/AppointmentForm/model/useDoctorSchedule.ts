@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react";
-import { api } from "@/lib/api";
-import type { DoctorSlot } from "@/types/Appointment";
+import { api } from "@/lib/api.ts";
+import type { DoctorSlot } from "@/types/Appointment.ts";
 
 export type AvailableDate = { date: string; slots: DoctorSlot[] };
 
