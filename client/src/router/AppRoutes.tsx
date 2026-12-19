@@ -16,7 +16,7 @@ import InsuranceOrganizationsPage
 import MedicalTourismPage from "@/components/menuPages/MedicalTourismPage/MedicalTourismPage.tsx";
 import SpecialistsPage from "@/components/menuPages/SpecialistsPage/SpecialistsPage.tsx";
 import AppointmentForm from "@/components/AppointmentForm";
-import AuthPage from "@/components/AuthPage/AuthPage.tsx";
+import AuthPage from "@/components/AuthPage";
 import LKPage from "@/components/LKPage/LKPage.tsx";
 import SiteSearchResults from "@/components/SiteSearchResults/SiteSearchResults.tsx";
 import NotFoundPage from "@/components/NotFoundPage/NotFoundPage.tsx";
