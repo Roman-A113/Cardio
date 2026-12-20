@@ -1,16 +1,17 @@
 import React, { useLayoutEffect, useRef } from "react";
-import { setSiteSearchDocuments } from "../../lib/siteSearch";
-import AppointmentRulesPage from "../menuPages/AppointmentRulesPage/AppointmentRulesPage";
-import ControllingAuthoritiesPage from "../menuPages/ControllingAuthoritiesPage/ControllingAuthoritiesPage";
-import HistoryPage from "../menuPages/HistoryPage/HistoryPage";
-import HospitalizationPage from "../menuPages/HospitalizationPage/HospitalizationPage";
-import InsuranceOrganizationsPage from "../menuPages/InsuranceOrganizationsPage/InsuranceOrganizationsPage";
-import MedicalCareTypesPage from "../menuPages/MedicalCareTypesPage/MedicalCareTypesPage";
-import MedicalTourismPage from "../menuPages/MedicalTourismPage/MedicalTourismPage";
-import MissionPage from "../menuPages/MissionPage/MissionPage";
-import ServicesPage from "../menuPages/ServicesPage/ServicesPage";
-import VacanciesPage from "../menuPages/VacanciesPage/VacanciesPage";
-import VisitingRulesPage from "../menuPages/VisitingRulesPage/VisitingRulesPage";
+import { readPageText } from "../lib/readPageText";
+import { setSiteSearchDocuments } from "../model/siteSearch.ts";
+import AppointmentRulesPage from "../../menuPages/AppointmentRulesPage/AppointmentRulesPage.tsx";
+import ControllingAuthoritiesPage from "../../menuPages/ControllingAuthoritiesPage/ControllingAuthoritiesPage.tsx";
+import HistoryPage from "../../menuPages/HistoryPage/HistoryPage.tsx";
+import HospitalizationPage from "../../menuPages/HospitalizationPage/HospitalizationPage.tsx";
+import InsuranceOrganizationsPage from "../../menuPages/InsuranceOrganizationsPage/InsuranceOrganizationsPage.tsx";
+import MedicalCareTypesPage from "../../menuPages/MedicalCareTypesPage/MedicalCareTypesPage.tsx";
+import MedicalTourismPage from "../../menuPages/MedicalTourismPage/MedicalTourismPage.tsx";
+import MissionPage from "../../menuPages/MissionPage/MissionPage.tsx";
+import ServicesPage from "../../menuPages/ServicesPage/ServicesPage.tsx";
+import VacanciesPage from "../../menuPages/VacanciesPage/VacanciesPage.tsx";
+import VisitingRulesPage from "../../menuPages/VisitingRulesPage/VisitingRulesPage.tsx";
 
 const pagesNeedToSearch = [
   { path: "/history", title: "История", element: <HistoryPage /> },
@@ -53,22 +54,6 @@ const pagesNeedToSearch = [
     element: <MedicalTourismPage />,
   },
 ];
-
-const readPageText = (root: HTMLElement) => {
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  const textParts: string[] = [];
-  let node = walker.nextNode();
-
-  while (node) {
-    const text = node.textContent?.replace(/\s+/g, " ").trim();
-    if (text) {
-      textParts.push(text);
-    }
-    node = walker.nextNode();
-  }
-
-  return textParts.join(" ");
-};
 
 const SiteSearchIndex: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);

@@ -1,7 +1,7 @@
 import React from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { useSiteSearch } from "../../lib/siteSearch";
-import SiteSearchHighlight from "../SiteSearchHighlight/SiteSearchHighlight";
+import { useSiteSearch } from "../model/siteSearch.ts";
+import SiteSearchHighlight from "@/components/SiteSearch/ui/SiteSearchHighlight.tsx";
 import "./SiteSearchResults.css";
 
 const SiteSearchResults: React.FC = () => {

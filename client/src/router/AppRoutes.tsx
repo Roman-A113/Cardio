@@ -18,7 +18,7 @@ import SpecialistsPage from "@/components/menuPages/SpecialistsPage/SpecialistsP
 import AppointmentForm from "@/components/AppointmentForm";
 import AuthPage from "@/components/AuthPage";
 import LKPage from "@/components/LKPage";
-import SiteSearchResults from "@/components/SiteSearchResults/SiteSearchResults.tsx";
+import { SiteSearchResults } from "@/components/SiteSearch";
 import NotFoundPage from "@/components/NotFoundPage/NotFoundPage.tsx";
 
 export function AppRoutes() {

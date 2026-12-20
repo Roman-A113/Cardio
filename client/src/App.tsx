@@ -3,7 +3,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import "./App.css";
 import MainNav from "@/components/MainNav";
-import SiteSearchIndex from "./components/SiteSearchIndex/SiteSearchIndex.tsx";
+import { SiteSearchIndex } from "@/components/SiteSearch";
 import {AppRoutes} from "@/router/AppRoutes.tsx";
 
 const App: React.FC = () => {
