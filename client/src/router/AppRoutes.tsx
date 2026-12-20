@@ -14,7 +14,7 @@ import InsuranceOrganizationsPage from "@/components/menuPages/InsuranceOrganiza
 import MedicalTourismPage from "@/components/menuPages/MedicalTourismPage";
 import SpecialistsPage from "@/components/menuPages/SpecialistsPage";
 import AppointmentForm from "@/features/appointment-form";
-import AuthPage from "@/components/AuthPage";
+import AuthForm from "@/features/auth";
 import LKPage from "@/components/LKPage";
 import { SiteSearchResults } from "@/components/SiteSearch";
 import NotFoundPage from "@/components/NotFoundPage";
@@ -62,7 +62,7 @@ export function AppRoutes() {
             <Route path="/meditsinskiy-turizm" element={<MedicalTourismPage />} />
             <Route path="/specialists" element={<SpecialistsPage />} />
             <Route path="/appointment" element={<AppointmentForm />} />
-            <Route path="/auth" element={<AuthPage />} />
+            <Route path="/auth" element={<AuthForm />} />
             <Route path="/lk" element={<LKPage />} />
             <Route path="/search" element={<SiteSearchResults />} />
             <Route path="*" element={<NotFoundPage />} />

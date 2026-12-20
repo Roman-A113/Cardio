@@ -1,9 +1,9 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { useAuthForm } from "../model/useAuthForm";
-import "./AuthPage.css";
+import { useAuthForm } from "../model/useAuthForm.ts";
+import "./AuthForm.css";
 
-const AuthPage: React.FC = () => {
+const AuthForm: React.FC = () => {
   const {
     isRegistering,
     email,
@@ -84,4 +84,4 @@ const AuthPage: React.FC = () => {
   );
 };
 
-export default AuthPage;
+export default AuthForm;

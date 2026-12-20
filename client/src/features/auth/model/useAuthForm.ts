@@ -1,6 +1,5 @@
 import React, {useState} from "react";
-import {api} from "@/lib/api.ts";
-import {useNavigate} from "react-router-dom";
+import { login, register } from "@/entities/user";import {useNavigate} from "react-router-dom";
 
 export type AuthMode = "login" | "register";
 
@@ -20,9 +19,9 @@ export function useAuthForm() {
 
         try {
             if (isRegistering) {
-                await api.register(email, password);
+                await register(email, password);
             } else {
-                await api.login(email, password);
+                await login(email, password);
             }
             navigate("/lk", {replace: true});
         } catch (requestError) {
