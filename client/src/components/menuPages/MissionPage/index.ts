@@ -1,1 +1,1 @@
-export { default } from "./MissionPage";
+export { default } from "./ui/MissionPage.tsx";
