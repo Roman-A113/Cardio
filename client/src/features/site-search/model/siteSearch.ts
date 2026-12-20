@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { normalizeSearchText } from "../lib/normalizeSearchText"
+import { normalizeSearchText } from "../lib/normalizeSearchText.ts"
 
 export interface SiteSearchDocument {
   title: string;

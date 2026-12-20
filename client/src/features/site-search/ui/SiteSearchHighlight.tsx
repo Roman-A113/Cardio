@@ -1,5 +1,5 @@
 import React from "react";
-import { buildHighlightPatterns, buildHighlightTerms } from "../lib/highlight";
+import { buildHighlightPatterns, buildHighlightTerms } from "../lib/highlight.ts";
 import "./SiteSearchHighlight.css";
 
 interface SiteSearchHighlightProps {

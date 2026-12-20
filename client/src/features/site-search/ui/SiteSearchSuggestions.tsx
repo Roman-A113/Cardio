@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import SiteSearchHighlight from "./SiteSearchHighlight";
+import SiteSearchHighlight from "./SiteSearchHighlight.tsx";
 
 type Suggestion = {
     path: string;

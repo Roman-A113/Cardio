@@ -1,7 +1,7 @@
 import React, {useState} from "react";
 import {useNavigate} from "react-router-dom";
-import {useSiteSearch} from "../model/siteSearch";
-import SiteSearchSuggestions from "./SiteSearchSuggestions";
+import {useSiteSearch} from "../model/siteSearch.ts";
+import SiteSearchSuggestions from "./SiteSearchSuggestions.tsx";
 import "./SiteSearchBox.css";
 
 const SiteSearchBox: React.FC = () => {

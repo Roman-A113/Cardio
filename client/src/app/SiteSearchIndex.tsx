@@ -1,6 +1,5 @@
 import React, { useLayoutEffect, useRef } from "react";
-import { readPageText } from "../lib/readPageText";
-import { setSiteSearchDocuments } from "../model/siteSearch.ts";
+import { setSiteSearchDocuments, readPageText } from "@/features/site-search";
 import AppointmentRulesPage from "@/components/menuPages/AppointmentRulesPage";
 import ControllingAuthoritiesPage from "@/components/menuPages/ControllingAuthoritiesPage";
 import HistoryPage from "@/components/menuPages/HistoryPage";

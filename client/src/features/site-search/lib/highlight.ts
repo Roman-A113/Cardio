@@ -1,4 +1,4 @@
-import { normalizeSearchText } from "../lib/normalizeSearchText"
+import { normalizeSearchText } from "./normalizeSearchText.ts"
 
 export function buildHighlightTerms(query: string): string[] {
     return normalizeSearchText(query)

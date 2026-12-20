@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { SiteSearchBox } from "@/components/SiteSearch";
+import { SiteSearchBox } from "@/features/site-search";
 import "./Header.css";
 
 const Header: React.FC = () => {

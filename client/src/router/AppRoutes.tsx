@@ -16,7 +16,7 @@ import SpecialistsPage from "@/components/menuPages/SpecialistsPage";
 import AppointmentForm from "@/features/appointment-form";
 import AuthForm from "@/features/auth";
 import LKPage from "@/components/LKPage";
-import { SiteSearchResults } from "@/components/SiteSearch";
+import { SiteSearchResults } from "@/features/site-search";
 import NotFoundPage from "@/components/NotFoundPage";
 
 export function AppRoutes() {
