@@ -1,6 +1,6 @@
 import React from "react";
-import { newsData } from "@/data/NewsData";
-import { NewsCard } from "./NewsCard";
+import { newsData } from "../model/NewsData";
+import { NewsCard } from "./NewsCard.tsx";
 import "./News.css";
 
 const News: React.FC = () => {

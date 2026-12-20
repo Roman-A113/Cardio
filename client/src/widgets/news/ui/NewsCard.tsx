@@ -1,5 +1,5 @@
 import React from "react";
-import type { NewsItem } from "@/data/NewsData";
+import type { NewsItem } from "../model/NewsData";
 
 type Props = {
     news: NewsItem;

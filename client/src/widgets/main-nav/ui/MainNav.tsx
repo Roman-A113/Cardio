@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { menuData } from "@/data/MenuData";
-import { NavItem } from "./NavItem";
+import { menuData } from "../model/MenuData";
+import { NavItem } from "./NavItem.tsx";
 import "./MainNav.css";
 
 const MainNav: React.FC = () => {

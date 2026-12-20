@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import type {MenuItem} from "@/data/MenuData.ts";
+import type {MenuItem} from "../model/MenuData";
 
 type Props = {
     item: MenuItem;

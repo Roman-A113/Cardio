@@ -1,6 +1,6 @@
 import {Route, Routes} from "react-router-dom";
-import HeroSection from "@/components/HeroSection";
-import News from "@/components/News";
+import HeroSection from "@/widgets/hero-section";
+import News from "@/widgets/news";
 import HistoryPage from "@/components/menuPages/HistoryPage";
 import MissionPage from "@/components/menuPages/MissionPage";
 import ControllingAuthoritiesPage from "@/components/menuPages/ControllingAuthoritiesPage";

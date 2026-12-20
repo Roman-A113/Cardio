@@ -1,8 +1,8 @@
 import React from "react";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import Header from "@/widgets/header";
+import Footer from "@/widgets/footer";
 import "./App.css";
-import MainNav from "@/components/MainNav";
+import MainNav from "@/widgets/main-nav";
 import SiteSearchIndex from "@/app/SiteSearchIndex";
 import {AppRoutes} from "@/router/AppRoutes.tsx";
 
