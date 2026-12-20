@@ -1,6 +1,6 @@
 import React from "react";
 import HeroSlider from "@/components/HeroSlider";
-import PopularCategories from "../../PopularCategories/PopularCategories.tsx";
+import PopularCategories from "@/components/PopularCategories";
 import "./HeroSection.css";
 
 const HeroSection: React.FC = () => {
