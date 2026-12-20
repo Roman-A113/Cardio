@@ -1,8 +1,8 @@
 import React, { useLayoutEffect, useRef } from "react";
 import { readPageText } from "../lib/readPageText";
 import { setSiteSearchDocuments } from "../model/siteSearch.ts";
-import AppointmentRulesPage from "../../menuPages/AppointmentRulesPage/AppointmentRulesPage.tsx";
-import ControllingAuthoritiesPage from "../../menuPages/ControllingAuthoritiesPage/ControllingAuthoritiesPage.tsx";
+import AppointmentRulesPage from "@/components/menuPages/AppointmentRulesPage";
+import ControllingAuthoritiesPage from "@/components/menuPages/ControllingAuthoritiesPage";
 import HistoryPage from "../../menuPages/HistoryPage/HistoryPage.tsx";
 import HospitalizationPage from "../../menuPages/HospitalizationPage/HospitalizationPage.tsx";
 import InsuranceOrganizationsPage from "../../menuPages/InsuranceOrganizationsPage/InsuranceOrganizationsPage.tsx";

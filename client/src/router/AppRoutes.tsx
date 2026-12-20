@@ -3,10 +3,9 @@ import HeroSection from "@/components/HeroSection";
 import News from "@/components/News";
 import HistoryPage from "@/components/menuPages/HistoryPage/HistoryPage.tsx";
 import MissionPage from "@/components/menuPages/MissionPage/MissionPage.tsx";
-import ControllingAuthoritiesPage
-    from "@/components/menuPages/ControllingAuthoritiesPage/ControllingAuthoritiesPage.tsx";
+import ControllingAuthoritiesPage from "@/components/menuPages/ControllingAuthoritiesPage";
 import VacanciesPage from "@/components/menuPages/VacanciesPage/VacanciesPage.tsx";
-import AppointmentRulesPage from "@/components/menuPages/AppointmentRulesPage/AppointmentRulesPage.tsx";
+import AppointmentRulesPage from "@/components/menuPages/AppointmentRulesPage";
 import HospitalizationPage from "@/components/menuPages/HospitalizationPage/HospitalizationPage.tsx";
 import ServicesPage from "@/components/menuPages/ServicesPage/ServicesPage.tsx";
 import MedicalCareTypesPage from "@/components/menuPages/MedicalCareTypesPage/MedicalCareTypesPage.tsx";
