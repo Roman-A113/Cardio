@@ -1,6 +1,6 @@
 import { useState } from "react";
-import type { Specialist } from "../../types/Specialist";
-import { getFullName } from "./specialistUtils";
+import type { Specialist } from "@/types/Specialist.ts";
+import { getFullName } from "../model/specialistUtils.ts";
 
 interface SpecialistPhotoProps {
   specialist: Specialist;

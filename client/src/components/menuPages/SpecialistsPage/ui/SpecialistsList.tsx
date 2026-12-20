@@ -1,12 +1,12 @@
-import type { Specialist } from "../../types/Specialist";
-import SpecialistPhoto from "./SpecialistPhoto";
+import type { Specialist } from "@/types/Specialist.ts";
+import SpecialistPhoto from "./SpecialistPhoto.tsx";
 import {
   specialistGroupOptions,
   specialistGroups,
   type SpecialistGroup,
   type Specialty,
-} from "./specialistData";
-import { getFullName } from "./specialistUtils";
+} from "../model/specialistData.ts";
+import { getFullName } from "../model/specialistUtils.ts";
 
 interface SpecialistsListProps {
   specialists: Specialist[];

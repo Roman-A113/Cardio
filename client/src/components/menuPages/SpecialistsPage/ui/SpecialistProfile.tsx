@@ -1,6 +1,7 @@
-import type { Specialist } from "../../types/Specialist";
-import SpecialistPhoto from "./SpecialistPhoto";
-import { getDetailValue, getFullName } from "./specialistUtils";
+import type { Specialist } from "@/types/Specialist.ts";
+import SpecialistPhoto from "./SpecialistPhoto.tsx";
+import { getFullName } from "../model/specialistUtils.ts";
+import { getDetailValue } from "../lib/detailValue.ts";
 
 interface SpecialistProfileProps {
   specialist: Specialist;

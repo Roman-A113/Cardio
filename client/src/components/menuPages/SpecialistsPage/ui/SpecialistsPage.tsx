@@ -1,9 +1,9 @@
 import { useState } from "react";
-import type { Specialist } from "../../types/Specialist";
-import SpecialistsList from "./SpecialistsList";
-import SpecialistsModal from "./SpecialistsModal";
-import type { SpecialistGroup } from "./specialistData";
-import { useSpecialists } from "./useSpecialists";
+import type { Specialist } from "@/types/Specialist.ts";
+import SpecialistsList from "./SpecialistsList.tsx";
+import SpecialistsModal from "./SpecialistsModal.tsx";
+import type { SpecialistGroup } from "../model/specialistData.ts";
+import { useSpecialists } from "../model/useSpecialists.ts";
 import "./SpecialistsModal.css";
 
 const SpecialistsPage: React.FC = () => {

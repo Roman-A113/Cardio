@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import type { Specialist } from "../../types/Specialist";
+import type { Specialist } from "@/types/Specialist.ts";
 import {
   fetchSpecialists,
   fetchSpecialties,
   specialistGroups,
   type SpecialistGroup,
   type Specialty,
-} from "./specialistData";
+} from "./specialistData.ts";
 
 export function useSpecialists(
   group: SpecialistGroup,

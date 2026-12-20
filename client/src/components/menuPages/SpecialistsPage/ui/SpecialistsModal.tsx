@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import type { Specialist } from "../../types/Specialist";
-import SpecialistProfile from "./SpecialistProfile";
+import type { Specialist } from "@/types/Specialist.ts";
+import SpecialistProfile from "./SpecialistProfile.tsx";
 
 interface SpecialistsModalProps {
   specialist: Specialist;
