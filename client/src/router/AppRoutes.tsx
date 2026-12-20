@@ -1,7 +1,7 @@
 import {Route, Routes} from "react-router-dom";
 import HeroSection from "@/components/HeroSection";
 import News from "@/components/News";
-import HistoryPage from "@/components/menuPages/HistoryPage/HistoryPage.tsx";
+import HistoryPage from "@/components/menuPages/HistoryPage";
 import MissionPage from "@/components/menuPages/MissionPage/MissionPage.tsx";
 import ControllingAuthoritiesPage from "@/components/menuPages/ControllingAuthoritiesPage";
 import VacanciesPage from "@/components/menuPages/VacanciesPage/VacanciesPage.tsx";

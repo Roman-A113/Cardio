@@ -3,7 +3,7 @@ import { readPageText } from "../lib/readPageText";
 import { setSiteSearchDocuments } from "../model/siteSearch.ts";
 import AppointmentRulesPage from "@/components/menuPages/AppointmentRulesPage";
 import ControllingAuthoritiesPage from "@/components/menuPages/ControllingAuthoritiesPage";
-import HistoryPage from "../../menuPages/HistoryPage/HistoryPage.tsx";
+import HistoryPage from "@/components/menuPages/HistoryPage";
 import HospitalizationPage from "../../menuPages/HospitalizationPage/HospitalizationPage.tsx";
 import InsuranceOrganizationsPage from "../../menuPages/InsuranceOrganizationsPage/InsuranceOrganizationsPage.tsx";
 import MedicalCareTypesPage from "../../menuPages/MedicalCareTypesPage/MedicalCareTypesPage.tsx";
