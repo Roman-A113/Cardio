@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ApiError, api } from "@/lib/api";
-import type { Appointment } from "@/types/Appointment";
+import type { Appointment } from "@/entities/appointment/model/types.ts";
 
 export type ProfileFormState = {
     firstName: string;

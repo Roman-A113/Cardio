@@ -1,8 +1,8 @@
 "use client";
 
 import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
-import type {DoctorSlot} from "@/types/Appointment.ts";
-import type {Specialist} from "@/types/Specialist.ts";
+import type {DoctorSlot} from "@/entities/appointment/model/types.ts";
+import type {Specialist} from "@/entities/doctor/model/types.ts";
 import {useDoctors} from "../model/useDoctors.ts";
 import {useProfile} from "../model/useProfile.ts";
 import {useDoctorSchedule} from "../model/useDoctorSchedule.ts";

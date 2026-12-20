@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { api } from "@/lib/api.ts";
-import type { CreateAppointmentDto } from "@/types/Appointment.ts";
-import type { Specialist } from "@/types/Specialist.ts";
+import type { CreateAppointmentDto } from "@/entities/appointment/model/types.ts";
+import type { Specialist } from "@/entities/doctor/model/types.ts";
 import { DoctorScheduleInfo } from "./DoctorScheduleInfo.tsx";
 import { formatDateRu, formatSlotTime } from "../lib/utils.ts";
 

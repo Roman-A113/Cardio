@@ -1,4 +1,4 @@
-import type { DoctorSlot } from "@/types/Appointment.ts";
+import type { DoctorSlot } from "@/entities/appointment/model/types.ts";
 import type { AvailableDate } from "../model/useDoctorSchedule.ts";
 import { formatDateRu, formatSlotTime } from "../lib/utils.ts";
 

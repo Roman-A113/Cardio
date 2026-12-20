@@ -1,4 +1,4 @@
-import type { Specialist } from "@/types/Specialist.ts";
+import type { Specialist } from "@/entities/doctor/model/types.ts";
 import SpecialistPhoto from "./SpecialistPhoto.tsx";
 import { getFullName } from "../model/specialistUtils.ts";
 import { getDetailValue } from "../lib/detailValue.ts";

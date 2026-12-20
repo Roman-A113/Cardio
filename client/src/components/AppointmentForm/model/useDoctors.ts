@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api.ts";
-import type { Specialist } from "@/types/Specialist.ts";
+import type { Specialist } from "@/entities/doctor/model/types.ts";
 
 export function useDoctors() {
     const [doctors, setDoctors] = useState<Specialist[]>([]);

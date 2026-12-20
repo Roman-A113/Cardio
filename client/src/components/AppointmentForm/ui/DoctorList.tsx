@@ -1,4 +1,4 @@
-import type { Specialist } from "@/types/Specialist.ts";
+import type { Specialist } from "@/entities/doctor/model/types.ts";
 import { DoctorCard } from "./DoctorCard.tsx";
 
 type Props = {

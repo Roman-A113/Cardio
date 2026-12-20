@@ -1,4 +1,4 @@
-import type { Appointment } from "@/types/Appointment";
+import type { Appointment } from "@/entities/appointment/model/types.ts";
 import {
     formatAppointmentDate,
     formatAppointmentTime,

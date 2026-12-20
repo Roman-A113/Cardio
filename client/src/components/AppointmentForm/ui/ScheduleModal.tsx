@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
-import type { DoctorSlot } from "@/types/Appointment.ts";
-import type { Specialist } from "@/types/Specialist.ts";
+import type { DoctorSlot } from "@/entities/appointment/model/types.ts";
+import type { Specialist } from "@/entities/doctor/model/types.ts";
 import type { AvailableDate } from "../model/useDoctorSchedule.ts";
 import { DoctorScheduleInfo } from "./DoctorScheduleInfo.tsx";
 import { SlotPicker } from "./SlotPicker.tsx";

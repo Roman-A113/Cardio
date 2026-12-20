@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { Specialist } from "@/types/Specialist.ts";
+import type { Specialist } from "@/entities/doctor/model/types.ts";
 import SpecialistProfile from "./SpecialistProfile.tsx";
 
 interface SpecialistsModalProps {

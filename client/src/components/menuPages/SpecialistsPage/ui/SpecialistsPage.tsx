@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Specialist } from "@/types/Specialist.ts";
+import type { Specialist } from "@/entities/doctor/model/types.ts";
 import SpecialistsList from "./SpecialistsList.tsx";
 import SpecialistsModal from "./SpecialistsModal.tsx";
 import type { SpecialistGroup } from "../model/specialistData.ts";
