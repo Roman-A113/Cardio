@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react";
-import { api } from "@/lib/api.ts";
 import type { DoctorSlot } from "@/entities/appointment/model/types.ts";
+import {getDoctorSlots} from "@/entities/appointment";
 
 export type AvailableDate = { date: string; slots: DoctorSlot[] };
 
@@ -29,7 +29,7 @@ export function useDoctorSchedule() {
                 d.setDate(today.getDate() + i);
                 const dateStr = d.toISOString().split("T")[0];
                 try {
-                    const slots = await api.getDoctorSlots(doctorId, dateStr);
+                    const slots = await getDoctorSlots(doctorId, dateStr);
                     const available = slots.filter((s) => s.available);
                     if (available.length > 0 && myId === requestId.current) {
                         dates.push({ date: dateStr, slots: available });

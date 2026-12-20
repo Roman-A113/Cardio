@@ -1,35 +1,27 @@
 import {Route, Routes} from "react-router-dom";
-import HeroSection from "@/widgets/hero-section";
-import News from "@/widgets/news";
-import HistoryPage from "@/components/menuPages/HistoryPage";
-import MissionPage from "@/components/menuPages/MissionPage";
-import ControllingAuthoritiesPage from "@/components/menuPages/ControllingAuthoritiesPage";
-import VacanciesPage from "@/components/menuPages/VacanciesPage";
-import AppointmentRulesPage from "@/components/menuPages/AppointmentRulesPage";
-import HospitalizationPage from "@/components/menuPages/HospitalizationPage";
-import ServicesPage from "@/components/menuPages/ServicesPage";
-import MedicalCareTypesPage from "@/components/menuPages/MedicalCareTypesPage";
-import VisitingRulesPage from "@/components/menuPages/VisitingRulesPage";
-import InsuranceOrganizationsPage from "@/components/menuPages/InsuranceOrganizationsPage";
-import MedicalTourismPage from "@/components/menuPages/MedicalTourismPage";
-import SpecialistsPage from "@/components/menuPages/SpecialistsPage";
-import AppointmentForm from "@/features/appointment-form";
-import AuthForm from "@/features/auth";
-import LKPage from "@/components/LKPage";
-import { SiteSearchResults } from "@/features/site-search";
-import NotFoundPage from "@/components/NotFoundPage";
+import HomePage from "@/pages/home";
+import HistoryPage from "@/pages/menu-pages/HistoryPage";
+import MissionPage from "@/pages/menu-pages/MissionPage";
+import ControllingAuthoritiesPage from "@/pages/menu-pages/ControllingAuthoritiesPage";
+import VacanciesPage from "@/pages/menu-pages/VacanciesPage";
+import AppointmentRulesPage from "@/pages/menu-pages/AppointmentRulesPage";
+import HospitalizationPage from "@/pages/menu-pages/HospitalizationPage";
+import ServicesPage from "@/pages/menu-pages/ServicesPage";
+import MedicalCareTypesPage from "@/pages/menu-pages/MedicalCareTypesPage";
+import VisitingRulesPage from "@/pages/menu-pages/VisitingRulesPage";
+import InsuranceOrganizationsPage from "@/pages/menu-pages/InsuranceOrganizationsPage";
+import MedicalTourismPage from "@/pages/menu-pages/MedicalTourismPage";
+import SpecialistsPage from "@/pages/menu-pages/SpecialistsPage";
+import AppointmentPage from "@/pages/appointment";
+import AuthPage from "@/pages/auth";
+import LKPage from "@/pages/lk";
+import SearchResultPage from "@/pages/search";
+import NotFoundPage from "@/pages/not-found";
 
 export function AppRoutes() {
     return (
         <Routes>
-            <Route
-                path="/"
-                element={
-                    <>
-                        <HeroSection />
-                        <News />
-                    </>
-                }
+            <Route path="/" element={ <HomePage />}
             />
             <Route path="/history" element={<HistoryPage />} />
             <Route path="/missiya" element={<MissionPage />} />
@@ -61,10 +53,10 @@ export function AppRoutes() {
             />
             <Route path="/meditsinskiy-turizm" element={<MedicalTourismPage />} />
             <Route path="/specialists" element={<SpecialistsPage />} />
-            <Route path="/appointment" element={<AppointmentForm />} />
-            <Route path="/auth" element={<AuthForm />} />
+            <Route path="/appointment" element={<AppointmentPage />} />
+            <Route path="/auth" element={<AuthPage />} />
             <Route path="/lk" element={<LKPage />} />
-            <Route path="/search" element={<SiteSearchResults />} />
+            <Route path="/search" element={<SearchResultPage />} />
             <Route path="*" element={<NotFoundPage />} />
         </Routes>
 

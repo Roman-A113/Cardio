@@ -1,5 +1,5 @@
-import { useProfileForm } from "../model/useProfileForm";
-import type { ProfileFormState } from "../model/useAccount";
+import { useProfileForm } from "../model/useProfileForm.ts";
+import type { ProfileFormState } from "../model/useAccount.ts";
 
 type Props = {
     initial: ProfileFormState;

@@ -1,10 +1,9 @@
 import React from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { useSiteSearch } from "../model/siteSearch.ts";
-import SiteSearchHighlight from "./SiteSearchHighlight.tsx";
-import "./SiteSearchResults.css";
+import { useSiteSearch, SiteSearchHighlight } from "@/features/site-search";
+import "./SearchResultPage.css";
 
-const SiteSearchResults: React.FC = () => {
+const SearchResultPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const query = searchParams.get("q")?.trim() ?? "";
   const results = useSiteSearch(query);
@@ -68,4 +67,4 @@ const SiteSearchResults: React.FC = () => {
   );
 };
 
-export default SiteSearchResults;
+export default SearchResultPage;

@@ -3,7 +3,7 @@ import {
     formatAppointmentDate,
     formatAppointmentTime,
     statusLabel,
-} from "../lib/format";
+} from "../lib/format.ts";
 
 type Props = {
     appointments: Appointment[];

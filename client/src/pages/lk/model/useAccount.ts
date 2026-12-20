@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ApiError, api } from "@/lib/api";
+import { ApiError } from "@/shared/api";
 import type { Appointment } from "@/entities/appointment/model/types.ts";
+import {getCurrentUser, logoutApi} from "@/entities/user";
+import {getAppointments} from "@/entities/appointment";
 
 export type ProfileFormState = {
     firstName: string;
@@ -29,7 +31,7 @@ export function useAccount() {
 
         const loadAccount = async () => {
             try {
-                const { user } = await api.getCurrentUser();
+                const { user } = await getCurrentUser();
                 if (!active) return;
                 setEmail(user.email);
                 setInitialProfile({
@@ -39,7 +41,7 @@ export function useAccount() {
                     phone: user.phone ?? "",
                 });
 
-                const userAppointments = await api.getAppointments();
+                const userAppointments = await getAppointments();
                 if (active) setAppointments(userAppointments);
             } catch (loadError) {
                 if (!active) return;
@@ -67,7 +69,7 @@ export function useAccount() {
         setLoggingOut(true);
         setError("");
         try {
-            await api.logout();
+            await logoutApi();
             navigate("/auth", { replace: true });
         } catch (logoutError) {
             setError(

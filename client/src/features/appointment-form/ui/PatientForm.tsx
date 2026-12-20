@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { api } from "@/lib/api.ts";
 import type { CreateAppointmentDto } from "@/entities/appointment/model/types.ts";
 import type { Specialist } from "@/entities/doctor/model/types.ts";
 import { DoctorScheduleInfo } from "./DoctorScheduleInfo.tsx";
 import { formatDateRu, formatSlotTime } from "../lib/utils.ts";
+import {createAppointment} from "@/entities/appointment";
 
 type FormState = {
     patientName: string;
@@ -50,7 +50,7 @@ export function PatientForm({ doctor, slotStart, initial, onBack, onSuccess }: P
                 patientPhone: form.patientPhone,
                 patientEmail: form.patientEmail || undefined,
             };
-            await api.createAppointment(body);
+            await createAppointment(body);
             onSuccess();
         } catch (err) {
             setError(err instanceof Error ? err.message : "Ошибка записи на приём");

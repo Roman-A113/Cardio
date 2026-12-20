@@ -2,7 +2,7 @@ export type { AuthUser } from "./model/types";
 export {
     register,
     login,
-    logout,
+    logoutApi,
     getCurrentUser,
     updateProfile,
 } from "./api";

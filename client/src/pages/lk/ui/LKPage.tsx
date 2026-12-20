@@ -1,6 +1,6 @@
-import { useAccount } from "../model/useAccount";
-import { ProfileSection } from "./ProfileSection";
-import { AppointmentsTable } from "./AppointmentsTable";
+import { useAccount } from "../model/useAccount.ts";
+import { ProfileSection } from "./ProfileSection.tsx";
+import { AppointmentsTable } from "./AppointmentsTable.tsx";
 import "./LKPage.css";
 
 export default function LKPage() {

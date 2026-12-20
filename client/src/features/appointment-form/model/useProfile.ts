@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ApiError, api } from "@/lib/api.ts";
+import { ApiError } from "@/shared/api";
+import {getCurrentUser} from "@/entities/user";
 
 type ProfileDefaults = {
     patientName: string;
@@ -19,7 +20,7 @@ export function useProfile() {
         let cancelled = false;
         void (async () => {
             try {
-                const { user } = await api.getCurrentUser();
+                const { user } = await getCurrentUser();
                 if (cancelled) return;
                 setDefaults({
                     patientName: [user.lastName, user.firstName, user.middleName]

@@ -13,7 +13,7 @@ export const login = (email: string, password: string) =>
         body: JSON.stringify({ email, password }),
     });
 
-export const logout = () =>
+export const logoutApi = () =>
     request<{ message: string }>("/api/auth/logout", {
         method: "POST",
         body: JSON.stringify({}),

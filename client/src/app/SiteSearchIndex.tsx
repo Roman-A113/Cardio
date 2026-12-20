@@ -1,16 +1,16 @@
 import React, { useLayoutEffect, useRef } from "react";
 import { setSiteSearchDocuments, readPageText } from "@/features/site-search";
-import AppointmentRulesPage from "@/components/menuPages/AppointmentRulesPage";
-import ControllingAuthoritiesPage from "@/components/menuPages/ControllingAuthoritiesPage";
-import HistoryPage from "@/components/menuPages/HistoryPage";
-import HospitalizationPage from "@/components/menuPages/HospitalizationPage";
-import InsuranceOrganizationsPage from "@/components/menuPages/InsuranceOrganizationsPage";
-import MedicalCareTypesPage from "@/components/menuPages/MedicalCareTypesPage";
-import MedicalTourismPage from "@/components/menuPages/MedicalTourismPage";
-import MissionPage from "@/components/menuPages/MissionPage";
-import ServicesPage from "@/components/menuPages/ServicesPage";
-import VacanciesPage from "@/components/menuPages/VacanciesPage";
-import VisitingRulesPage from "@/components/menuPages/VisitingRulesPage";
+import AppointmentRulesPage from "@/pages/menu-pages/AppointmentRulesPage";
+import ControllingAuthoritiesPage from "@/pages/menu-pages/ControllingAuthoritiesPage";
+import HistoryPage from "@/pages/menu-pages/HistoryPage";
+import HospitalizationPage from "@/pages/menu-pages/HospitalizationPage";
+import InsuranceOrganizationsPage from "@/pages/menu-pages/InsuranceOrganizationsPage";
+import MedicalCareTypesPage from "@/pages/menu-pages/MedicalCareTypesPage";
+import MedicalTourismPage from "@/pages/menu-pages/MedicalTourismPage";
+import MissionPage from "@/pages/menu-pages/MissionPage";
+import ServicesPage from "@/pages/menu-pages/ServicesPage";
+import VacanciesPage from "@/pages/menu-pages/VacanciesPage";
+import VisitingRulesPage from "@/pages/menu-pages/VisitingRulesPage";
 
 const pagesNeedToSearch = [
   { path: "/history", title: "История", element: <HistoryPage /> },

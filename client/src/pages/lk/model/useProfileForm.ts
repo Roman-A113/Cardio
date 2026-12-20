@@ -1,6 +1,6 @@
 import { useState, type SubmitEvent } from "react";
-import { api } from "@/lib/api";
-import type { ProfileFormState } from "./useAccount";
+import type { ProfileFormState } from "./useAccount.ts";
+import {updateProfile} from "@/entities/user";
 
 export function useProfileForm(
     initial: ProfileFormState,
@@ -16,7 +16,7 @@ export function useProfileForm(
         onError("");
         setMessage("");
         try {
-            const { user } = await api.updateProfile(profile);
+            const { user } = await updateProfile(profile);
             setProfile({
                 firstName: user.firstName ?? "",
                 middleName: user.middleName ?? "",

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { api } from "@/lib/api.ts";
 import type { Specialist } from "@/entities/doctor/model/types.ts";
+import {getDoctors, getSpecialties} from "@/entities/doctor";
 
 export function useDoctors() {
     const [doctors, setDoctors] = useState<Specialist[]>([]);
@@ -14,8 +14,8 @@ export function useDoctors() {
             try {
                 setError("");
                 const [doctorsData, specialtiesData] = await Promise.all([
-                    api.getDoctors(),
-                    api.getSpecialties("ALL"),
+                    getDoctors(),
+                    getSpecialties("ALL"),
                 ]);
                 if (!cancelled) {
                     setDoctors(doctorsData);
