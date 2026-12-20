@@ -1,5 +1,5 @@
 import type { Specialist } from "@/types/Specialist.ts";
-import { doctorFullName } from "../lib/utils.ts";
+import { doctorFullName } from "../model/doctorFullName.ts";
 
 export function DoctorScheduleInfo({ doctor }: { doctor: Specialist }) {
     return (

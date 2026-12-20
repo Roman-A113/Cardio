@@ -1,4 +1,5 @@
 import type { Specialist } from "@/types/Specialist.ts";
+import { doctorFullName } from "../model/doctorFullName.ts";
 
 type Props = {
     doctor: Specialist;
@@ -16,7 +17,7 @@ export function DoctorCard({ doctor, selected, onSelect }: Props) {
             >
                 <div className="doctor-info">
                     <strong>
-                        {doctor.lastName} {doctor.firstName} {doctor.middleName}
+                        {doctorFullName(doctor)}
                     </strong>
                     <p>{doctor.position}</p>
                     <p>{doctor.specialty}</p>
