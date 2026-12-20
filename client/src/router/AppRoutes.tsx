@@ -19,7 +19,7 @@ import AppointmentForm from "@/components/AppointmentForm";
 import AuthPage from "@/components/AuthPage";
 import LKPage from "@/components/LKPage";
 import { SiteSearchResults } from "@/components/SiteSearch";
-import NotFoundPage from "@/components/NotFoundPage/NotFoundPage.tsx";
+import NotFoundPage from "@/components/NotFoundPage";
 
 export function AppRoutes() {
     return (
