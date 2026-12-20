@@ -12,7 +12,7 @@ import MedicalCareTypesPage from "@/components/menuPages/MedicalCareTypesPage";
 import VisitingRulesPage from "@/components/menuPages/VisitingRulesPage";
 import InsuranceOrganizationsPage from "@/components/menuPages/InsuranceOrganizationsPage";
 import MedicalTourismPage from "@/components/menuPages/MedicalTourismPage";
-import SpecialistsPage from "@/components/menuPages/SpecialistsPage/ui/SpecialistsPage.tsx";
+import SpecialistsPage from "@/components/menuPages/SpecialistsPage";
 import AppointmentForm from "@/components/AppointmentForm";
 import AuthPage from "@/components/AuthPage";
 import LKPage from "@/components/LKPage";
