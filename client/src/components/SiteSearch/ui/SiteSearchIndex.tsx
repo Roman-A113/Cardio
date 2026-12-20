@@ -4,12 +4,12 @@ import { setSiteSearchDocuments } from "../model/siteSearch.ts";
 import AppointmentRulesPage from "@/components/menuPages/AppointmentRulesPage";
 import ControllingAuthoritiesPage from "@/components/menuPages/ControllingAuthoritiesPage";
 import HistoryPage from "@/components/menuPages/HistoryPage";
-import HospitalizationPage from "../../menuPages/HospitalizationPage/HospitalizationPage.tsx";
-import InsuranceOrganizationsPage from "../../menuPages/InsuranceOrganizationsPage/InsuranceOrganizationsPage.tsx";
-import MedicalCareTypesPage from "../../menuPages/MedicalCareTypesPage/MedicalCareTypesPage.tsx";
-import MedicalTourismPage from "../../menuPages/MedicalTourismPage/MedicalTourismPage.tsx";
-import MissionPage from "../../menuPages/MissionPage/MissionPage.tsx";
-import ServicesPage from "../../menuPages/ServicesPage/ServicesPage.tsx";
+import HospitalizationPage from "@/components/menuPages/HospitalizationPage";
+import InsuranceOrganizationsPage from "@/components/menuPages/InsuranceOrganizationsPage";
+import MedicalCareTypesPage from "@/components/menuPages/MedicalCareTypesPage";
+import MedicalTourismPage from "@/components/menuPages/MedicalTourismPage";
+import MissionPage from "@/components/menuPages/MissionPage";
+import ServicesPage from "@/components/menuPages/ServicesPage";
 import VacanciesPage from "../../menuPages/VacanciesPage/VacanciesPage.tsx";
 import VisitingRulesPage from "../../menuPages/VisitingRulesPage/VisitingRulesPage.tsx";
 
