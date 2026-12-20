@@ -4,7 +4,7 @@ import News from "@/components/News";
 import HistoryPage from "@/components/menuPages/HistoryPage";
 import MissionPage from "@/components/menuPages/MissionPage";
 import ControllingAuthoritiesPage from "@/components/menuPages/ControllingAuthoritiesPage";
-import VacanciesPage from "@/components/menuPages/VacanciesPage/VacanciesPage.tsx";
+import VacanciesPage from "@/components/menuPages/VacanciesPage";
 import AppointmentRulesPage from "@/components/menuPages/AppointmentRulesPage";
 import HospitalizationPage from "@/components/menuPages/HospitalizationPage";
 import ServicesPage from "@/components/menuPages/ServicesPage";

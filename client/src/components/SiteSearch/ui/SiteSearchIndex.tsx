@@ -10,7 +10,7 @@ import MedicalCareTypesPage from "@/components/menuPages/MedicalCareTypesPage";
 import MedicalTourismPage from "@/components/menuPages/MedicalTourismPage";
 import MissionPage from "@/components/menuPages/MissionPage";
 import ServicesPage from "@/components/menuPages/ServicesPage";
-import VacanciesPage from "../../menuPages/VacanciesPage/VacanciesPage.tsx";
+import VacanciesPage from "@/components/menuPages/VacanciesPage";
 import VisitingRulesPage from "@/components/menuPages/VisitingRulesPage";
 
 const pagesNeedToSearch = [
