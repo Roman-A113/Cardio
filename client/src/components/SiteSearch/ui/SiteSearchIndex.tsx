@@ -11,7 +11,7 @@ import MedicalTourismPage from "@/components/menuPages/MedicalTourismPage";
 import MissionPage from "@/components/menuPages/MissionPage";
 import ServicesPage from "@/components/menuPages/ServicesPage";
 import VacanciesPage from "../../menuPages/VacanciesPage/VacanciesPage.tsx";
-import VisitingRulesPage from "../../menuPages/VisitingRulesPage/VisitingRulesPage.tsx";
+import VisitingRulesPage from "@/components/menuPages/VisitingRulesPage";
 
 const pagesNeedToSearch = [
   { path: "/history", title: "История", element: <HistoryPage /> },

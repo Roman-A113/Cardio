@@ -9,7 +9,7 @@ import AppointmentRulesPage from "@/components/menuPages/AppointmentRulesPage";
 import HospitalizationPage from "@/components/menuPages/HospitalizationPage";
 import ServicesPage from "@/components/menuPages/ServicesPage";
 import MedicalCareTypesPage from "@/components/menuPages/MedicalCareTypesPage";
-import VisitingRulesPage from "@/components/menuPages/VisitingRulesPage/VisitingRulesPage.tsx";
+import VisitingRulesPage from "@/components/menuPages/VisitingRulesPage";
 import InsuranceOrganizationsPage from "@/components/menuPages/InsuranceOrganizationsPage";
 import MedicalTourismPage from "@/components/menuPages/MedicalTourismPage";
 import SpecialistsPage from "@/components/menuPages/SpecialistsPage/SpecialistsPage.tsx";
