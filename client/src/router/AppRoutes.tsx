@@ -13,7 +13,7 @@ import VisitingRulesPage from "@/components/menuPages/VisitingRulesPage";
 import InsuranceOrganizationsPage from "@/components/menuPages/InsuranceOrganizationsPage";
 import MedicalTourismPage from "@/components/menuPages/MedicalTourismPage";
 import SpecialistsPage from "@/components/menuPages/SpecialistsPage";
-import AppointmentForm from "@/components/AppointmentForm";
+import AppointmentForm from "@/features/appointment-form";
 import AuthPage from "@/components/AuthPage";
 import LKPage from "@/components/LKPage";
 import { SiteSearchResults } from "@/components/SiteSearch";
