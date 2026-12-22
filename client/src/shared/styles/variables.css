@@ -71,7 +71,7 @@
   --color-search-highlight: #a94757;
 
   /* Typography */
-  --font-main: "Inter", system-ui, -apple-system, sans-serif;
+  --font-main: "RobotoFlex", system-ui, -apple-system, sans-serif;
   --font-family-base: var(--font-main);
 
   --font-size-2xs: 0.75rem;
