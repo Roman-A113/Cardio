@@ -17,6 +17,7 @@ import AuthPage from "@/pages/auth";
 import LKPage from "@/pages/lk";
 import SearchResultPage from "@/pages/search";
 import NotFoundPage from "@/pages/not-found";
+import ContactsPage from "@/pages/menu-pages/contacts";
 
 export function AppRoutes() {
     return (
@@ -53,6 +54,7 @@ export function AppRoutes() {
             />
             <Route path="/meditsinskiy-turizm" element={<MedicalTourismPage />} />
             <Route path="/specialists" element={<SpecialistsPage />} />
+            <Route path="/contacts" element={<ContactsPage />} />
             <Route path="/appointment" element={<AppointmentPage />} />
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/lk" element={<LKPage />} />

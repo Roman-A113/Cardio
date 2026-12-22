@@ -1,0 +1,130 @@
+.contacts-page {
+    min-height: 60vh;
+    padding: 48px 24px 64px;
+    background: var(--color-surface);
+}
+
+.contacts-page__content {
+    width: min(100%, 1200px);
+    margin: 0 auto;
+    display: grid;
+    gap: 24px;
+}
+
+.contacts-page h1 {
+    margin-bottom: 12px;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-6xl);
+    line-height: var(--line-height-tight);
+}
+
+.contacts-card {
+    border: 1px solid var(--color-border);
+    border-left: 5px solid var(--color-coral);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    padding: 24px 32px;
+}
+
+.contacts-card h2 {
+    margin-bottom: 12px;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-3xl);
+    line-height: 1.3;
+}
+
+.contacts-card p,
+.contacts-card li {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-relaxed);
+}
+
+.contacts-card__label {
+    margin-bottom: 4px;
+    color: var(--color-text-primary) !important;
+    font-weight: var(--font-weight-semibold);
+}
+
+.contacts-card__address {
+    font-style: normal;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-relaxed);
+}
+
+.contacts-block + .contacts-block {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-border-subtle);
+}
+
+.contacts-block h3 {
+    margin-bottom: 8px;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-lg);
+    line-height: 1.4;
+}
+
+.contacts-block__phone a,
+.contacts-card a {
+    color: var(--color-link);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-weight: var(--font-weight-semibold);
+}
+
+.contacts-card a:hover,
+.contacts-block__phone a:hover {
+    color: var(--color-link-hover);
+}
+
+.contacts-list {
+    list-style: disc;
+    padding-left: 24px;
+    margin: 8px 0 0;
+}
+
+.contacts-list li {
+    margin-bottom: 4px;
+}
+
+.contacts-socials {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+@media (max-width: 760px) {
+    .contacts-page {
+        padding: 32px 16px 48px;
+    }
+
+    .contacts-page h1 {
+        margin-bottom: 20px;
+    }
+
+    .contacts-card {
+        padding: 22px 18px;
+        display: block;
+        text-align: left;
+    }
+
+    .contacts-card h2 {
+        font-size: var(--font-size-2xl);
+    }
+
+    .contacts-socials {
+        gap: 12px;
+    }
+}
+.contacts-page .contacts-block {
+    text-align: left;
+    font-size: var(--font-size-base);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+}

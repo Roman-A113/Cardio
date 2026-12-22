@@ -94,7 +94,7 @@ const clinic: MenuItem = {
 
 const contacts: MenuItem = {
   title: "Контакты",
-  links: [],
+  links: [{ title: "Контактная информация", path: "/contacts" }],
 };
 
 const anniversary: MenuItem = {

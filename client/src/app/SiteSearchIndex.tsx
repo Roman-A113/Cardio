@@ -11,6 +11,7 @@ import MissionPage from "@/pages/menu-pages/MissionPage";
 import ServicesPage from "@/pages/menu-pages/ServicesPage";
 import VacanciesPage from "@/pages/menu-pages/VacanciesPage";
 import VisitingRulesPage from "@/pages/menu-pages/VisitingRulesPage";
+import ContactsPage from "@/pages/menu-pages/contacts";
 
 const pagesNeedToSearch = [
   { path: "/history", title: "История", element: <HistoryPage /> },
@@ -52,6 +53,11 @@ const pagesNeedToSearch = [
     title: "Медицинский туризм",
     element: <MedicalTourismPage />,
   },
+  {
+    path: "/contacts",
+    title: "Контакты",
+    element: <ContactsPage />
+  }
 ];
 
 const SiteSearchIndex: React.FC = () => {
