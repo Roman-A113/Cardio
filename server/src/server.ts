@@ -682,6 +682,123 @@ app.get<{ Params: { id: string }; Querystring: { date: string } }>(
   },
 );
 
+interface PriceItemNode {
+  id: string;
+  kind: "SERVICE" | "PACKAGE" | "PACKAGE_COMPONENT";
+  lpuCode: string | null;
+  nomenclatureCode: string | null;
+  name: string;
+  price: number | null;
+  unit: string | null;
+  components: PriceItemNode[];
+}
+
+interface PriceSectionNode {
+  id: string;
+  name: string;
+  items: PriceItemNode[];
+  children: PriceSectionNode[];
+}
+
+app.get("/api/price-lists", async () => {
+  return prisma.priceList.findMany({
+    where: { isActive: true },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, slug: true, title: true, effectiveDate: true },
+  });
+});
+
+app.get<{ Params: { slug: string } }>(
+  "/api/price-lists/:slug",
+  async (request, reply) => {
+    const priceList = await prisma.priceList.findFirst({
+      where: { slug: request.params.slug, isActive: true },
+      include: {
+        sections: { orderBy: { sortOrder: "asc" } },
+        items: { orderBy: { sortOrder: "asc" } },
+      },
+    });
+
+    if (!priceList) {
+      return reply.code(404).send({ message: "Price list not found" });
+    }
+
+    const itemNodes = new Map<string, PriceItemNode>();
+    const packages: PriceItemNode[] = [];
+
+    for (const item of priceList.items) {
+      if (item.kind === "PACKAGE_COMPONENT") continue;
+      const node: PriceItemNode = {
+        id: item.id,
+        kind: item.kind,
+        lpuCode: item.lpuCode,
+        nomenclatureCode: item.nomenclatureCode,
+        name: item.name,
+        price: item.price === null ? null : Number(item.price),
+        unit: item.unit,
+        components: [],
+      };
+      itemNodes.set(item.id, node);
+      if (item.kind === "PACKAGE") {
+        packages.push(node);
+      }
+    }
+
+    const packageById = new Map(
+      packages.map((item) => [item.id, item]),
+    );
+    for (const item of priceList.items) {
+      if (item.kind !== "PACKAGE_COMPONENT" || !item.parentId) continue;
+      packageById.get(item.parentId)?.components.push({
+        id: item.id,
+        kind: item.kind,
+        lpuCode: item.lpuCode,
+        nomenclatureCode: item.nomenclatureCode,
+        name: item.name,
+        price: item.price === null ? null : Number(item.price),
+        unit: item.unit,
+        components: [],
+      });
+    }
+
+    const sectionNodes = new Map<string, PriceSectionNode>();
+    for (const section of priceList.sections) {
+      sectionNodes.set(section.id, {
+        id: section.id,
+        name: section.name,
+        items: [],
+        children: [],
+      });
+    }
+
+    for (const item of priceList.items) {
+      if (item.kind === "PACKAGE_COMPONENT") continue;
+      const itemNode = itemNodes.get(item.id);
+      if (!itemNode || !item.sectionId) continue;
+      sectionNodes.get(item.sectionId)?.items.push(itemNode);
+    }
+
+    const topLevelSections: PriceSectionNode[] = [];
+    for (const section of priceList.sections) {
+      const node = sectionNodes.get(section.id);
+      if (!node) continue;
+      if (section.parentId) {
+        sectionNodes.get(section.parentId)?.children.push(node);
+      } else {
+        topLevelSections.push(node);
+      }
+    }
+
+    return {
+      id: priceList.id,
+      slug: priceList.slug,
+      title: priceList.title,
+      effectiveDate: priceList.effectiveDate,
+      sections: topLevelSections,
+    };
+  },
+);
+
 const start = async () => {
   try {
     validateEnv();

@@ -7,6 +7,7 @@ import VacanciesPage from "@/pages/menu-pages/VacanciesPage";
 import AppointmentRulesPage from "@/pages/menu-pages/AppointmentRulesPage";
 import HospitalizationPage from "@/pages/menu-pages/HospitalizationPage";
 import ServicesPage from "@/pages/menu-pages/ServicesPage";
+import PriceListPage from "@/pages/menu-pages/PriceListPage";
 import MedicalCareTypesPage from "@/pages/menu-pages/MedicalCareTypesPage";
 import VisitingRulesPage from "@/pages/menu-pages/VisitingRulesPage";
 import InsuranceOrganizationsPage from "@/pages/menu-pages/InsuranceOrganizationsPage";
@@ -40,6 +41,7 @@ export function AppRoutes() {
                 element={<HospitalizationPage />}
             />
             <Route path="/uslugi" element={<ServicesPage />} />
+            <Route path="/price-list" element={<PriceListPage />} />
             <Route
                 path="/vidy-meditsinskoy-pomoshchi"
                 element={<MedicalCareTypesPage />}

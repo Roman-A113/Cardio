@@ -59,7 +59,7 @@ const paidServices: MenuItem = {
     { title: "Запись на прием", path: PATHS.appointment },
     { title: "Специалисты", path: PATHS.specialists },
     { title: "Виды услуг" },
-    { title: "Прейскурант" },
+    { title: "Прейскурант", path: "/price-list" },
     { title: "Документы" },
     { title: "ДМС" },
   ],

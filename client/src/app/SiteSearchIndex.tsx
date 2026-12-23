@@ -9,6 +9,7 @@ import MedicalCareTypesPage from "@/pages/menu-pages/MedicalCareTypesPage";
 import MedicalTourismPage from "@/pages/menu-pages/MedicalTourismPage";
 import MissionPage from "@/pages/menu-pages/MissionPage";
 import ServicesPage from "@/pages/menu-pages/ServicesPage";
+import PriceListPage from "@/pages/menu-pages/PriceListPage";
 import VacanciesPage from "@/pages/menu-pages/VacanciesPage";
 import VisitingRulesPage from "@/pages/menu-pages/VisitingRulesPage";
 import ContactsPage from "@/pages/menu-pages/contacts";
@@ -33,6 +34,7 @@ const pagesNeedToSearch = [
     element: <HospitalizationPage />,
   },
   { path: "/uslugi", title: "Услуги", element: <ServicesPage /> },
+  { path: "/price-list", title: "Прейскурант", element: <PriceListPage /> },
   {
     path: "/vidy-meditsinskoy-pomoshchi",
     title: "Виды медицинской помощи",
