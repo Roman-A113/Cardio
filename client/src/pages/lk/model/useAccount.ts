@@ -4,6 +4,7 @@ import { ApiError } from "@/shared/api";
 import type { Appointment } from "@/entities/appointment/model/types.ts";
 import {getCurrentUser, logoutApi} from "@/entities/user";
 import {getAppointments} from "@/entities/appointment";
+import { ROUTES } from "@/shared/routes";
 
 export type ProfileFormState = {
     firstName: string;
@@ -46,7 +47,7 @@ export function useAccount() {
             } catch (loadError) {
                 if (!active) return;
                 if (loadError instanceof ApiError && loadError.status === 401) {
-                    navigate("/auth", { replace: true });
+                    navigate(ROUTES.auth, { replace: true });
                 } else {
                     setError(
                         loadError instanceof Error
@@ -70,7 +71,7 @@ export function useAccount() {
         setError("");
         try {
             await logoutApi();
-            navigate("/auth", { replace: true });
+            navigate(ROUTES.auth, { replace: true });
         } catch (logoutError) {
             setError(
                 logoutError instanceof Error

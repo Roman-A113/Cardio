@@ -1,5 +1,6 @@
 import React, {useState} from "react";
 import { login, register } from "@/entities/user";import {useNavigate} from "react-router-dom";
+import {ROUTES} from "@/shared/routes";
 
 export type AuthMode = "login" | "register";
 
@@ -23,7 +24,7 @@ export function useAuthForm() {
             } else {
                 await login(email, password);
             }
-            navigate("/lk", {replace: true});
+            navigate(ROUTES.lk, {replace: true});
         } catch (requestError) {
             setError(
                 requestError instanceof Error

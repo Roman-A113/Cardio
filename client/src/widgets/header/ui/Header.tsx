@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import {ROUTES} from "@/shared/routes";
 import { SiteSearchBox } from "@/features/site-search";
 import "./Header.css";
 
@@ -73,10 +74,10 @@ const Header: React.FC = () => {
             </svg>
           </button>
           <div className="auth-buttons">
-            <Link to="/appointment" className="btn btn-primary">
+            <Link to={ROUTES.appointment} className="btn btn-primary">
               Записаться
             </Link>
-            <Link to="/lk" className="btn btn-outline">
+            <Link to={ROUTES.lk} className="btn btn-outline">
               Личный кабинет
             </Link>
           </div>
