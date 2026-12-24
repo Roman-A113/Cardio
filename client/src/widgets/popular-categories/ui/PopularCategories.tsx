@@ -1,20 +1,21 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import {ROUTES} from "@/shared/routes";
 import "./PopularCategories.css";
 
 const PopularServices: React.FC = () => {
   const services = [
-    { title: "Услуги", icon: "/images/stetoscope.jpeg", path: "/uslugi" },
+    { title: "Услуги", icon: "/images/stetoscope.jpeg", path: ROUTES.services },
     {
       title: "Виды медицинской помощи",
       icon: "/images/hospital.jpeg",
-      path: "/vidy-meditsinskoy-pomoshchi",
+      path: ROUTES.medicalCareTypes,
     },
-    { title: "Специалисты", icon: "/images/specialists.jpeg", path: "/specialists" },
+    { title: "Специалисты", icon: "/images/specialists.jpeg", path: ROUTES.specialists },
     {
       title: "Правила записи на прием",
       icon: "/images/calendar.jpeg",
-      path: "/pravila-zapisi-na-priem",
+      path: ROUTES.appointmentRules,
     },
   ];
 
