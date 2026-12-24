@@ -1,4 +1,5 @@
 import {Route, Routes} from "react-router-dom";
+import {ROUTES} from "@/shared/routes";
 import HomePage from "@/pages/home";
 import HistoryPage from "@/pages/menu-pages/HistoryPage";
 import MissionPage from "@/pages/menu-pages/MissionPage";
@@ -23,45 +24,26 @@ import ContactsPage from "@/pages/menu-pages/contacts";
 export function AppRoutes() {
     return (
         <Routes>
-            <Route path="/" element={ <HomePage />}
-            />
-            <Route path="/history" element={<HistoryPage />} />
-            <Route path="/missiya" element={<MissionPage />} />
-            <Route
-                path="/kontroliruyushchie-organy"
-                element={<ControllingAuthoritiesPage />}
-            />
-            <Route path="/vakansii" element={<VacanciesPage />} />
-            <Route
-                path="/pravila-zapisi-na-priem"
-                element={<AppointmentRulesPage />}
-            />
-            <Route
-                path="/gospitalizatsiya-ot-a-do-ya"
-                element={<HospitalizationPage />}
-            />
-            <Route path="/uslugi" element={<ServicesPage />} />
-            <Route path="/price-list" element={<PriceListPage />} />
-            <Route
-                path="/vidy-meditsinskoy-pomoshchi"
-                element={<MedicalCareTypesPage />}
-            />
-            <Route
-                path="/pravila-i-grafik-poseshcheniya"
-                element={<VisitingRulesPage />}
-            />
-            <Route
-                path="/informatsiya-o-strakhovykh-organizatsiyakh"
-                element={<InsuranceOrganizationsPage />}
-            />
-            <Route path="/meditsinskiy-turizm" element={<MedicalTourismPage />} />
-            <Route path="/specialists" element={<SpecialistsPage />} />
-            <Route path="/contacts" element={<ContactsPage />} />
-            <Route path="/appointment" element={<AppointmentPage />} />
-            <Route path="/auth" element={<AuthPage />} />
-            <Route path="/lk" element={<LKPage />} />
-            <Route path="/search" element={<SearchResultPage />} />
-            <Route path="*" element={<NotFoundPage />} />
+            <Route path={ROUTES.home} element={<HomePage/>}/>
+            <Route path={ROUTES.history} element={<HistoryPage/>}/>
+            <Route path={ROUTES.mission} element={<MissionPage/>}/>
+            <Route path={ROUTES.controllingAuthorities} element={<ControllingAuthoritiesPage/>}/>
+            <Route path={ROUTES.vacancies} element={<VacanciesPage/>}/>
+            <Route path={ROUTES.appointmentRules} element={<AppointmentRulesPage/>}/>
+            <Route path={ROUTES.hospitalization} element={<HospitalizationPage/>}/>
+            <Route path={ROUTES.services} element={<ServicesPage/>}/>
+            <Route path={ROUTES.priceList} element={<PriceListPage/>}/>
+            <Route path={ROUTES.medicalCareTypes} element={<MedicalCareTypesPage/>}/>
+            <Route path={ROUTES.visitingRules} element={<VisitingRulesPage/>}/>
+            <Route path={ROUTES.insuranceOrganizations} element={<InsuranceOrganizationsPage/>}/>
+            <Route path={ROUTES.medicalTourism} element={<MedicalTourismPage/>}/>
+            <Route path={ROUTES.specialists} element={<SpecialistsPage/>}/>
+            <Route path={ROUTES.contacts} element={<ContactsPage/>}/>
+            <Route path={ROUTES.appointment} element={<AppointmentPage/>}/>
+            <Route path={ROUTES.auth} element={<AuthPage/>}/>
+            <Route path={ROUTES.lk} element={<LKPage/>}/>
+            <Route path={ROUTES.search} element={<SearchResultPage/>}/>
+            <Route path="*" element={<NotFoundPage/>}/>
         </Routes>
 
     );

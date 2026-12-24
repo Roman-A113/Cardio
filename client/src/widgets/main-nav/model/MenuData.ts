@@ -1,3 +1,5 @@
+import {ROUTES} from "@/shared/routes";
+
 export interface MenuLink {
   title: string;
   path?: string;
@@ -8,47 +10,39 @@ export interface MenuItem {
   links: MenuLink[];
 }
 
-const PATHS = {
-  specialists: "/specialists",
-  appointment: "/appointment",
-} as const;
-
 const aboutInstitute: MenuItem = {
   title: "Об институте",
   links: [
-    { title: "История", path: "/history" },
-    { title: "Миссия", path: "/missiya" },
+    { title: "История", path: ROUTES.history },
+    { title: "Миссия", path: ROUTES.mission },
     { title: "Официальные документы" },
     { title: "Структура" },
-    { title: "Специалисты", path: PATHS.specialists },
-    { title: "Контролирующие органы", path: "/kontroliruyushchie-organy" },
+    { title: "Специалисты", path: ROUTES.specialists },
+    { title: "Контролирующие органы", path: ROUTES.controllingAuthorities },
     { title: "Противодействие коррупции" },
     { title: "Профилактика терроризма" },
-    { title: "Вакансии", path: "/vakansii" },
+    { title: "Вакансии", path: ROUTES.vacancies },
   ],
 };
 
 const forPatients: MenuItem = {
   title: "Пациентам",
   links: [
-    { title: "Правила записи на прием", path: "/pravila-zapisi-na-priem" },
+    { title: "Правила записи на прием", path: ROUTES.appointmentRules },
     { title: "Расписание специалистов" },
-    { title: "Госпитализация от А до Я", path: "/gospitalizatsiya-ot-a-do-ya" },
+    { title: "Госпитализация от А до Я", path: ROUTES.hospitalization },
     { title: "Памятки пациентам" },
-    { title: "Услуги", path: "/uslugi" },
-    { title: "Виды медицинской помощи", path: "/vidy-meditsinskoy-pomoshchi" },
-    {
-      title: "Правила и график посещения",
-      path: "/pravila-i-grafik-poseshcheniya",
-    },
+    { title: "Услуги", path: ROUTES.services },
+    { title: "Виды медицинской помощи", path: ROUTES.medicalCareTypes },
+    { title: "Правила и график посещения", path: ROUTES.visitingRules },
     { title: "Лекарственное обеспечение" },
     {
       title: "Информация о страховых организациях",
-      path: "/informatsiya-o-strakhovykh-organizatsiyakh",
+      path: ROUTES.insuranceOrganizations,
     },
     { title: "Политика конфиденциальности" },
-    { title: "Медицинский туризм", path: "/meditsinskiy-turizm" },
-    { title: "Специалисты", path: PATHS.specialists },
+    { title: "Медицинский туризм", path: ROUTES.medicalTourism },
+    { title: "Специалисты", path: ROUTES.specialists },
   ],
 };
 
@@ -56,10 +50,10 @@ const paidServices: MenuItem = {
   title: "Платные услуги",
   links: [
     { title: "Правила записи на платный прием" },
-    { title: "Запись на прием", path: PATHS.appointment },
-    { title: "Специалисты", path: PATHS.specialists },
+    { title: "Запись на прием", path: ROUTES.appointment },
+    { title: "Специалисты", path: ROUTES.specialists },
     { title: "Виды услуг" },
-    { title: "Прейскурант", path: "/price-list" },
+    { title: "Прейскурант", path: ROUTES.priceList },
     { title: "Документы" },
     { title: "ДМС" },
   ],
@@ -83,7 +77,7 @@ const clinic: MenuItem = {
     { title: "ИБ 2" },
     { title: "ИБ 3" },
     { title: "Поликлиника" },
-    { title: "АИК" },
+    { title: "ОИК" },
     { title: "Кардиохирургия" },
     { title: "Центр женской кардиологии" },
     { title: "Центр мужской кардиологии" },
@@ -94,7 +88,7 @@ const clinic: MenuItem = {
 
 const contacts: MenuItem = {
   title: "Контакты",
-  links: [{ title: "Контактная информация", path: "/contacts" }],
+  links: [{ title: "Контактная информация", path: ROUTES.contacts }],
 };
 
 const anniversary: MenuItem = {

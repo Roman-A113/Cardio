@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useRef } from "react";
+import { ROUTES } from "@/shared/routes"
 import { setSiteSearchDocuments, readPageText } from "@/features/site-search";
 import AppointmentRulesPage from "@/pages/menu-pages/AppointmentRulesPage";
 import ControllingAuthoritiesPage from "@/pages/menu-pages/ControllingAuthoritiesPage";
@@ -15,52 +16,53 @@ import VisitingRulesPage from "@/pages/menu-pages/VisitingRulesPage";
 import ContactsPage from "@/pages/menu-pages/contacts";
 
 const pagesNeedToSearch = [
-  { path: "/history", title: "История", element: <HistoryPage /> },
-  { path: "/missiya", title: "Миссия", element: <MissionPage /> },
+  { path: ROUTES.history, title: "История", element: <HistoryPage /> },
+  { path: ROUTES.mission, title: "Миссия", element: <MissionPage /> },
   {
-    path: "/kontroliruyushchie-organy",
+    path: ROUTES.controllingAuthorities,
     title: "Контролирующие органы",
     element: <ControllingAuthoritiesPage />,
   },
-  { path: "/vakansii", title: "Вакансии", element: <VacanciesPage /> },
+  { path: ROUTES.vacancies, title: "Вакансии", element: <VacanciesPage /> },
   {
-    path: "/pravila-zapisi-na-priem",
+    path: ROUTES.appointmentRules,
     title: "Правила записи на прием",
     element: <AppointmentRulesPage />,
   },
   {
-    path: "/gospitalizatsiya-ot-a-do-ya",
+    path: ROUTES.hospitalization,
     title: "Госпитализация от А до Я",
     element: <HospitalizationPage />,
   },
-  { path: "/uslugi", title: "Услуги", element: <ServicesPage /> },
-  { path: "/price-list", title: "Прейскурант", element: <PriceListPage /> },
+  { path: ROUTES.services, title: "Услуги", element: <ServicesPage /> },
+  { path: ROUTES.priceList, title: "Прейскурант", element: <PriceListPage /> },
   {
-    path: "/vidy-meditsinskoy-pomoshchi",
+    path: ROUTES.medicalCareTypes,
     title: "Виды медицинской помощи",
     element: <MedicalCareTypesPage />,
   },
   {
-    path: "/pravila-i-grafik-poseshcheniya",
+    path: ROUTES.visitingRules,
     title: "Правила и график посещения",
     element: <VisitingRulesPage />,
   },
   {
-    path: "/informatsiya-o-strakhovykh-organizatsiyakh",
+    path: ROUTES.insuranceOrganizations,
     title: "Информация о страховых организациях",
     element: <InsuranceOrganizationsPage />,
   },
   {
-    path: "/meditsinskiy-turizm",
+    path: ROUTES.medicalTourism,
     title: "Медицинский туризм",
     element: <MedicalTourismPage />,
   },
   {
-    path: "/contacts",
+    path: ROUTES.contacts,
     title: "Контакты",
-    element: <ContactsPage />
-  }
+    element: <ContactsPage />,
+  },
 ];
+
 
 const SiteSearchIndex: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
