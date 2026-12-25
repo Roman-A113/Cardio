@@ -20,7 +20,6 @@ export function useProfileForm(
             setProfile({
                 firstName: user.firstName ?? "",
                 middleName: user.middleName ?? "",
-                lastName: user.lastName ?? "",
                 phone: user.phone ?? "",
             });
             setMessage("Данные профиля сохранены.");

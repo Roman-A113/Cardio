@@ -113,6 +113,11 @@ model User {
   birthDate    DateTime?
   omsPolicy    String?
   snils        String?
+  failedLoginAttempts Int       @default(0) @map("failed_login_attempts")
+  lockedUntil         DateTime? @map("locked_until")
+  lastFailedLoginAt   DateTime? @map("last_failed_login_at")
+  consentGivenAt      DateTime? @map("consent_given_at")
+  consentVersion      String?   @map("consent_version") @db.VarChar(32)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
@@ -173,13 +178,15 @@ model Appointment {
   id              String            @id @default(cuid())
   scheduledAt     DateTime
   durationMinutes Int               @default(15)
-  type            AppointmentType   @default(OMS)
+  type            AppointmentType   @default(PAID)
   status          AppointmentStatus @default(PENDING)
   source          AppointmentSource @default(SITE)
   comment         String?
   patientName     String
   patientPhone    String
   patientEmail    String?
+  consentGivenAt  DateTime?         @map("consent_given_at")
+  consentVersion  String?           @map("consent_version") @db.VarChar(32)
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
 

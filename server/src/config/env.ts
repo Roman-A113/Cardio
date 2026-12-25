@@ -15,6 +15,7 @@ export const env = {
   SMTP_PASSWORD: process.env.SMTP_PASSWORD ?? "",
   MAIL_FROM: process.env.MAIL_FROM ?? process.env.SMTP_USER ?? "",
   MAIL_TO: process.env.MAIL_TO ?? "roman.koles@bk.ru",
+  TRUST_PROXY: process.env.TRUST_PROXY === "true",
 };
 
 export const validateEnv = () => {

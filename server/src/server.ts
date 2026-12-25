@@ -1,11 +1,17 @@
 import fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import fastifyJwt from "@fastify/jwt";
 import cookie from "@fastify/cookie";
+import rateLimit from "@fastify/rate-limit";
 import argon2 from "argon2";
 import nodemailer from "nodemailer";
 import "dotenv/config";
 import cors from "@fastify/cors";
 import { env, validateEnv } from "./config/env.js";
+import {
+  CONSENT_VERSION,
+  LOCKOUT_DURATION_MS,
+  MAX_FAILED_LOGIN_ATTEMPTS,
+} from "./config/constants.js";
 import { prisma } from "./db/data-source.js";
 
 type UserRole = "PATIENT" | "ADMIN" | "DOCTOR";
@@ -17,9 +23,40 @@ declare module "@fastify/jwt" {
   }
 }
 
-const app = fastify({ logger: true });
+const app = fastify({ logger: true, trustProxy: env.TRUST_PROXY });
 const AUTH_COOKIE_NAME = "cardio_session";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+try {
+  validateEnv();
+
+  await app.register(cors, {
+    origin: "http://localhost:5173",
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
+  });
+  await app.register(cookie);
+  await app.register(fastifyJwt, {
+    secret: env.JWT_SECRET,
+    cookie: {
+      cookieName: AUTH_COOKIE_NAME,
+      signed: false,
+    },
+  });
+  await app.register(rateLimit, {
+    global: false,
+    errorResponseBuilder: () => ({
+      statusCode: 429,
+      message: "Слишком много попыток. Попробуйте позже",
+    }),
+  });
+} catch (error) {
+  app.log.error({ err: error }, "Error during server startup");
+  process.exit(1);
+}
+
+const DUMMY_PASSWORD_HASH = await argon2.hash("timing-protection-dummy");
 
 app.get("/", async () => {
   return "Hello, World!";
@@ -59,6 +96,11 @@ const isDateOnly = (date: string) =>
 
 app.post<{ Body: AuthCredentialsBody }>(
   "/api/auth/register",
+  {
+    config: {
+      rateLimit: { max: 3, timeWindow: "1 hour" },
+    },
+  },
   async (request, reply) => {
     const email =
       typeof request.body?.email === "string"
@@ -75,12 +117,19 @@ app.post<{ Body: AuthCredentialsBody }>(
         .code(400)
         .send({ message: "Пароль должен содержать не менее 8 символов" });
     }
+    if (request.body?.consentAccepted !== true) {
+      return reply.code(400).send({
+        message: "Необходимо согласие на обработку персональных данных",
+      });
+    }
 
     try {
       const user = await prisma.user.create({
         data: {
           email,
           passwordHash: await argon2.hash(password),
+          consentGivenAt: new Date(),
+          consentVersion: CONSENT_VERSION,
         },
         select: {
           id: true,
@@ -113,6 +162,23 @@ app.post<{ Body: AuthCredentialsBody }>(
 
 app.post<{ Body: AuthCredentialsBody }>(
   "/api/auth/login",
+  {
+    config: {
+      rateLimit: {
+        max: 5,
+        timeWindow: "10 minutes",
+        hook: "preHandler",
+        keyGenerator: (request) => {
+          const body = request.body as AuthCredentialsBody | undefined;
+          const email =
+            typeof body?.email === "string"
+              ? body.email.trim().toLowerCase()
+              : "-";
+          return `${request.ip}:${email}`;
+        },
+      },
+    },
+  },
   async (request, reply) => {
     const email =
       typeof request.body?.email === "string"
@@ -126,12 +192,63 @@ app.post<{ Body: AuthCredentialsBody }>(
     }
 
     const user = await prisma.user.findUnique({ where: { email } });
-    if (
-      !user ||
-      !user.email ||
-      !(await argon2.verify(user.passwordHash, password))
-    ) {
+    const now = new Date();
+
+    if (user?.lockedUntil && user.lockedUntil > now) {
+      const retryAfter = Math.ceil(
+        (user.lockedUntil.getTime() - now.getTime()) / 1000,
+      );
+      reply.header("Retry-After", String(retryAfter));
+      return reply.code(429).send({
+        message: "Слишком много попыток. Попробуйте позже",
+      });
+    }
+
+    const passwordMatches = user
+      ? await argon2.verify(user.passwordHash, password)
+      : await argon2.verify(DUMMY_PASSWORD_HASH, password).then(() => false);
+
+    if (!user || !user.email || !passwordMatches) {
+      if (user) {
+        const previousAttempts =
+          user.lockedUntil && user.lockedUntil <= now
+            ? 0
+            : user.failedLoginAttempts;
+        const attempts = previousAttempts + 1;
+        const lockedUntil =
+          attempts >= MAX_FAILED_LOGIN_ATTEMPTS
+            ? new Date(now.getTime() + LOCKOUT_DURATION_MS)
+            : null;
+
+        await prisma.user.update({
+          where: { id: user.id },
+          data: {
+            failedLoginAttempts: attempts,
+            lastFailedLoginAt: now,
+            lockedUntil,
+          },
+        });
+
+        if (lockedUntil) {
+          reply.header("Retry-After", String(LOCKOUT_DURATION_MS / 1000));
+          return reply.code(429).send({
+            message: "Слишком много попыток. Попробуйте позже",
+          });
+        }
+      }
+
       return reply.code(401).send({ message: "Неверный email или пароль" });
+    }
+
+    if (user.failedLoginAttempts !== 0 || user.lockedUntil !== null) {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          failedLoginAttempts: 0,
+          lockedUntil: null,
+          lastFailedLoginAt: null,
+        },
+      });
     }
 
     await setAuthCookie(reply, { ...user, email: user.email });
@@ -181,7 +298,10 @@ app.get(
 
 app.patch<{ Body: UpdateProfileBody }>(
   "/api/auth/profile",
-  { preHandler: authenticate },
+  {
+    preHandler: authenticate,
+    config: { rateLimit: { max: 30, timeWindow: "1 minute" } },
+  },
   async (request, reply) => {
     const body = request.body;
     if (!body || typeof body !== "object") {
@@ -287,16 +407,19 @@ interface CreateAppointmentBody {
   patientPhone?: string;
   patientEmail?: string;
   serviceId?: string;
+  consentAccepted?: boolean;
 }
 
 interface CreateAppointmentRequestBody {
   staffId?: number;
   desiredDate?: string;
-  patientName?: string;
+  firstName?: string;
+  middleName?: string;
   patientPhone?: string;
   birthDate?: string;
   patientEmail?: string;
   comment?: string;
+  consentAccepted?: boolean;
 }
 
 interface AppointmentQuery {
@@ -308,6 +431,7 @@ interface AppointmentQuery {
 interface AuthCredentialsBody {
   email?: string;
   password?: string;
+  consentAccepted?: boolean;
 }
 
 interface UpdateProfileBody {
@@ -524,16 +648,21 @@ app.get<{ Querystring: AppointmentQuery }>(
 
 app.post<{ Body: CreateAppointmentRequestBody }>(
   "/api/appointment-requests",
+  {
+    config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
+  },
   async (request, reply) => {
     const body = request.body ?? {};
     const {
       staffId,
       desiredDate,
-      patientName,
+      firstName,
+      middleName,
       patientPhone,
       birthDate,
       patientEmail,
       comment,
+      consentAccepted,
     } = body;
 
     if (!Number.isSafeInteger(staffId) || !staffId || staffId < 1) {
@@ -543,11 +672,17 @@ app.post<{ Body: CreateAppointmentRequestBody }>(
       return reply.code(400).send({ message: "Укажите корректную дату приёма" });
     }
     if (
-      typeof patientName !== "string" ||
-      !patientName.trim() ||
-      patientName.length > 200
+      typeof firstName !== "string" ||
+      !firstName.trim() ||
+      firstName.length > 100
     ) {
-      return reply.code(400).send({ message: "Укажите ФИО (не более 200 символов)" });
+      return reply.code(400).send({ message: "Укажите имя (не более 100 символов)" });
+    }
+    if (
+      middleName !== undefined &&
+      (typeof middleName !== "string" || middleName.length > 100)
+    ) {
+      return reply.code(400).send({ message: "Отчество слишком длинное" });
     }
     if (
       typeof patientPhone !== "string" ||
@@ -570,6 +705,17 @@ app.post<{ Body: CreateAppointmentRequestBody }>(
       (typeof comment !== "string" || comment.length > 5000)
     ) {
       return reply.code(400).send({ message: "Комментарий слишком длинный" });
+    }
+    if (request.cookies[AUTH_COOKIE_NAME]) {
+      try {
+        await request.jwtVerify();
+      } catch {
+        return reply.code(401).send({ message: "Требуется повторный вход" });
+      }
+    } else if (consentAccepted !== true) {
+      return reply.code(400).send({
+        message: "Необходимо согласие на обработку персональных данных",
+      });
     }
 
     const doctor = await prisma.medicalStaff.findUnique({
@@ -621,7 +767,7 @@ app.post<{ Body: CreateAppointmentRequestBody }>(
           `Врач: ${doctorName}`,
           `Специальность: ${doctor.specialty?.name ?? "не указана"}`,
           `Желаемая дата приёма: ${desiredDate}`,
-          `ФИО пациента: ${patientName.trim()}`,
+          `Имя пациента: ${[firstName.trim(), middleName?.trim()].filter(Boolean).join(" ")}`,
           `Телефон: ${patientPhone.trim()}`,
           `Дата рождения: ${birthDate}`,
           `Email пациента: ${patientEmail || "не указан"}`,
@@ -645,6 +791,9 @@ app.post<{ Body: CreateAppointmentRequestBody }>(
 
 app.post<{ Body: CreateAppointmentBody }>(
   "/api/appointments",
+  {
+    config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
+  },
   async (request, reply) => {
     let userId: string | null = null;
     if (request.cookies[AUTH_COOKIE_NAME]) {
@@ -666,7 +815,14 @@ app.post<{ Body: CreateAppointmentBody }>(
       patientPhone,
       patientEmail,
       serviceId,
+      consentAccepted,
     } = request.body;
+
+    if (!userId && consentAccepted !== true) {
+      return reply.code(400).send({
+        message: "Необходимо согласие на обработку персональных данных",
+      });
+    }
 
     const parsedStaffId = Number(staffId);
     if (!Number.isSafeInteger(parsedStaffId) || parsedStaffId < 1) {
@@ -701,6 +857,13 @@ app.post<{ Body: CreateAppointmentBody }>(
         .send({ message: "patientName and patientPhone are required" });
     }
 
+    const userConsent = userId
+      ? await prisma.user.findUnique({
+          where: { id: userId },
+          select: { consentGivenAt: true, consentVersion: true },
+        })
+      : null;
+
     const appointment = await prisma.appointment.create({
       data: {
         staffId: parsedStaffId,
@@ -713,6 +876,12 @@ app.post<{ Body: CreateAppointmentBody }>(
         patientEmail: patientEmail ?? null,
         serviceId: serviceId ?? null,
         userId,
+        consentGivenAt: userId
+          ? (userConsent?.consentGivenAt ?? null)
+          : new Date(),
+        consentVersion: userId
+          ? (userConsent?.consentVersion ?? null)
+          : CONSENT_VERSION,
       },
       include: {
         staff: {
@@ -749,6 +918,7 @@ app.post<{ Body: CreateAppointmentBody }>(
     });
   },
 );
+
 
 app.get<{ Params: { id: string }; Querystring: { date: string } }>(
   "/api/doctors/:id/slots",
@@ -937,24 +1107,6 @@ app.get<{ Params: { slug: string } }>(
 
 const start = async () => {
   try {
-    validateEnv();
-
-    await app.register(cors, {
-      origin: "http://localhost:5173",
-      methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-      allowedHeaders: ["Content-Type", "Authorization"],
-      credentials: true,
-    });
-
-    await app.register(cookie);
-    await app.register(fastifyJwt, {
-      secret: env.JWT_SECRET,
-      cookie: {
-        cookieName: AUTH_COOKIE_NAME,
-        signed: false,
-      },
-    });
-
     await app.listen({ port: env.PORT, host: env.HOST });
     const address = app.server.address() as { address: string; port: number };
     app.log.info(`Server running on http://${address.address}:${address.port}`);

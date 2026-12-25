@@ -1,45 +1,25 @@
-import { useEffect, useState } from "react";
-import { ApiError } from "@/shared/api";
-import {getCurrentUser} from "@/entities/user";
+import { useMemo } from "react";
+import { useAuth } from "@/features/auth";
 
 type ProfileDefaults = {
-    patientName: string;
+    firstName: string;
+    middleName: string;
     patientPhone: string;
     patientEmail: string;
 };
 
 export function useProfile() {
-    const [defaults, setDefaults] = useState<ProfileDefaults>({
-        patientName: "",
-        patientPhone: "",
-        patientEmail: "",
-    });
-    const [error, setError] = useState("");
+    const {user} = useAuth();
 
-    useEffect(() => {
-        let cancelled = false;
-        void (async () => {
-            try {
-                const { user } = await getCurrentUser();
-                if (cancelled) return;
-                setDefaults({
-                    patientName: [user.lastName, user.firstName, user.middleName]
-                        .filter(Boolean)
-                        .join(" "),
-                    patientPhone: user.phone ?? "",
-                    patientEmail: user.email,
-                });
-            } catch (err) {
-                if (cancelled || (err instanceof ApiError && err.status === 401)) return;
-                setError(
-                    err instanceof Error
-                        ? `Не удалось загрузить данные профиля: ${err.message}`
-                        : "Не удалось загрузить данные профиля",
-                );
-            }
-        })();
-        return () => { cancelled = true; };
-    }, []);
+    const defaults = useMemo<ProfileDefaults>(
+        () => ({
+            firstName: user?.firstName ?? "",
+            middleName: user?.middleName ?? "",
+            patientPhone: user?.phone ?? "",
+            patientEmail: user?.email ?? "",
+        }),
+        [user],
+    );
 
-    return { defaults, error };
+    return { defaults };
 }

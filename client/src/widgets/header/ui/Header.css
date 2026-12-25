@@ -78,9 +78,29 @@
   white-space: nowrap;
 }
 
+button.btn {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
 .btn-outline {
   color: var(--color-text-inverse);
   background-color: var(--color-lilac);
+}
+
+.auth-user-link {
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.auth-user-link:hover {
+  color: var(--color-lilac);
+  text-decoration: underline;
 }
 
 .btn-outline:hover {

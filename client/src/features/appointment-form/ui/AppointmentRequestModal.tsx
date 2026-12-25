@@ -4,7 +4,8 @@ import { PatientForm } from "./PatientForm.tsx";
 type Props = {
     doctor: Specialist;
     profileDefaults: {
-        patientName: string;
+        firstName: string;
+        middleName: string;
         patientPhone: string;
         patientEmail: string;
     };
