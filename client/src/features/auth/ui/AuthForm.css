@@ -76,6 +76,29 @@
   color: var(--color-text);
 }
 
+.auth-card__consent {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.auth-card__consent input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--color-coral);
+}
+
+.auth-card__consent a {
+  color: var(--color-lilac);
+  text-decoration: underline;
+}
+
 .auth-card__submit {
   min-height: 46px;
   border-radius: var(--radius-md);

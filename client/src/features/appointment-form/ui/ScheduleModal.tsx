@@ -13,7 +13,8 @@ type Props = {
     selectedDate: string;
     selectedSlot: DoctorSlot | null;
     profileDefaults: {
-        patientName: string;
+        firstName: string;
+        middleName: string;
         patientPhone: string;
         patientEmail: string;
     };

@@ -1,10 +1,14 @@
 import { request } from "@/shared/api";
 import type { AuthUser } from "../model/types";
 
-export const register = (email: string, password: string) =>
+export const register = (
+    email: string,
+    password: string,
+    consentAccepted: boolean,
+) =>
     request<{ user: AuthUser }>("/api/auth/register", {
         method: "POST",
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, consentAccepted }),
     });
 
 export const login = (email: string, password: string) =>
@@ -25,7 +29,6 @@ export const getCurrentUser = () =>
 export const updateProfile = (profile: {
     firstName: string;
     middleName: string;
-    lastName: string;
     phone: string;
 }) =>
     request<{ user: AuthUser }>("/api/auth/profile", {

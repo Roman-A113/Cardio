@@ -116,6 +116,8 @@ model User {
   failedLoginAttempts Int       @default(0) @map("failed_login_attempts")
   lockedUntil         DateTime? @map("locked_until")
   lastFailedLoginAt   DateTime? @map("last_failed_login_at")
+  consentGivenAt      DateTime? @map("consent_given_at")
+  consentVersion      String?   @map("consent_version") @db.VarChar(32)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
@@ -183,6 +185,8 @@ model Appointment {
   patientName     String
   patientPhone    String
   patientEmail    String?
+  consentGivenAt  DateTime?         @map("consent_given_at")
+  consentVersion  String?           @map("consent_version") @db.VarChar(32)
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
 

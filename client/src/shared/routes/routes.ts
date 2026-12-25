@@ -20,4 +20,5 @@ export const ROUTES = {
     lk: "/lk",
     search: "/search",
     dms: "/dms",
+    consent: "/soglasie-na-obrabotku-pd",
 } as const;

@@ -1,54 +1,77 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import type { CreateAppointmentDto } from "@/entities/appointment/model/types.ts";
 import type { Specialist } from "@/entities/doctor/model/types.ts";
+import {createAppointment} from "@/entities/appointment";
+import { useAuth } from "@/features/auth";
+import { ROUTES } from "@/shared/routes";
+import { CONSENT } from "@/shared/constants";
 import { DoctorScheduleInfo } from "./DoctorScheduleInfo.tsx";
 import { formatDateRu, formatSlotTime } from "../lib/utils.ts";
-import {createAppointment} from "@/entities/appointment";
 
 type FormState = {
-    patientName: string;
+    firstName: string;
+    middleName: string;
     patientPhone: string;
     patientEmail: string;
     birthDate: string;
     comment: string;
+    consent: boolean;
 };
 
 type Props = {
     doctor: Specialist;
     slotStart: string;
-    initial: Partial<FormState>;
+    initial: {
+        firstName: string;
+        middleName: string;
+        patientPhone: string;
+        patientEmail: string;
+    };
     onBack: () => void;
     onSuccess: () => void;
 };
 
 export function PatientForm({ doctor, slotStart, initial, onBack, onSuccess }: Props) {
+    const {user} = useAuth();
+    const isGuest = !user;
     const [form, setForm] = useState<FormState>({
-        patientName: initial.patientName ?? "",
+        firstName: initial.firstName ?? "",
+        middleName: initial.middleName ?? "",
         patientPhone: initial.patientPhone ?? "",
         patientEmail: initial.patientEmail ?? "",
         birthDate: "",
         comment: "",
+        consent: false,
     });
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState("");
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
-        setSubmitting(true);
         setError("");
+        if (!form.firstName.trim() || !form.patientPhone.trim() || !form.birthDate) {
+            setError("Заполните имя, телефон и дату рождения");
+            return;
+        }
+        if (isGuest && !form.consent) {
+            setError(CONSENT.requiredMessage);
+            return;
+        }
+        setSubmitting(true);
         try {
-            if (!form.patientName || !form.patientPhone || !form.birthDate) {
-                throw new Error("Заполните ФИО, телефон и дату рождения");
-            }
             const body: CreateAppointmentDto = {
                 staffId: Number(doctor.id),
                 scheduledAt: slotStart,
                 type: "PAID",
                 source: "SITE",
                 comment: `Дата рождения: ${form.birthDate}. ` + (form.comment || ""),
-                patientName: form.patientName,
+                patientName: [form.firstName.trim(), form.middleName.trim()]
+                    .filter(Boolean)
+                    .join(" "),
                 patientPhone: form.patientPhone,
                 patientEmail: form.patientEmail || undefined,
+                ...(isGuest ? {consentAccepted: form.consent} : {}),
             };
             await createAppointment(body);
             onSuccess();
@@ -68,12 +91,20 @@ export function PatientForm({ doctor, slotStart, initial, onBack, onSuccess }: P
             </div>
 
             <label>
-                ФИО пациента:*
+                Имя:*
                 <input
                     type="text"
-                    value={form.patientName}
-                    onChange={(e) => setForm({ ...form, patientName: e.target.value })}
+                    value={form.firstName}
+                    onChange={(e) => setForm({ ...form, firstName: e.target.value })}
                     required
+                />
+            </label>
+            <label>
+                Отчество:
+                <input
+                    type="text"
+                    value={form.middleName}
+                    onChange={(e) => setForm({ ...form, middleName: e.target.value })}
                 />
             </label>
             <label>
@@ -109,6 +140,22 @@ export function PatientForm({ doctor, slotStart, initial, onBack, onSuccess }: P
                     onChange={(e) => setForm({ ...form, comment: e.target.value })}
                 />
             </label>
+
+            {isGuest && (
+                <label className="appointment-consent">
+                    <input
+                        type="checkbox"
+                        checked={form.consent}
+                        onChange={(e) => setForm({ ...form, consent: e.target.checked })}
+                    />
+                    <span>
+                        Я даю{" "}
+                        <Link to={ROUTES.consent} target="_blank" rel="noopener noreferrer">
+                            {CONSENT.linkText}
+                        </Link>
+                    </span>
+                </label>
+            )}
 
             {error && <div className="appointment-error">{error}</div>}
 

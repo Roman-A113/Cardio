@@ -371,6 +371,26 @@
   cursor: not-allowed;
 }
 
+.appointment-form form .appointment-consent {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 400;
+}
+
+.appointment-form form .appointment-consent input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  padding: 0;
+}
+
+.appointment-form .appointment-consent a {
+  color: var(--color-lilac);
+  text-decoration: underline;
+}
+
 .appointment-back-button {
   margin-top: 8px;
   padding: 10px;

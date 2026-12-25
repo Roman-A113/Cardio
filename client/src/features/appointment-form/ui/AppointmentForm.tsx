@@ -13,7 +13,7 @@ import "./AppointmentForm.css";
 
 export default function AppointmentForm() {
     const {doctors, specialties, loading: doctorsLoading, error} = useDoctors();
-    const {defaults: profileDefaults, error: profileError} = useProfile();
+    const {defaults: profileDefaults} = useProfile();
     const {
         availableDates,
         loading: scheduleLoading,
@@ -127,9 +127,6 @@ export default function AppointmentForm() {
         <section className="appointment-form" ref={appointmentTitleRef}>
             <h2>Запись на приём</h2>
             {message && <div className="appointment-message">{message}</div>}
-            {profileError && (
-                <div className="appointment-error" role="status">{profileError}</div>
-            )}
 
             <div className="appointment-layout">
                 <div className="col-doctors">

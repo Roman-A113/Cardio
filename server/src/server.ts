@@ -6,6 +6,11 @@ import argon2 from "argon2";
 import "dotenv/config";
 import cors from "@fastify/cors";
 import { env, validateEnv } from "./config/env.js";
+import {
+  CONSENT_VERSION,
+  LOCKOUT_DURATION_MS,
+  MAX_FAILED_LOGIN_ATTEMPTS,
+} from "./config/constants.js";
 import { prisma } from "./db/data-source.js";
 
 type UserRole = "PATIENT" | "ADMIN" | "DOCTOR";
@@ -20,8 +25,6 @@ declare module "@fastify/jwt" {
 const app = fastify({ logger: true, trustProxy: env.TRUST_PROXY });
 const AUTH_COOKIE_NAME = "cardio_session";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const MAX_FAILED_LOGIN_ATTEMPTS = 5;
-const LOCKOUT_DURATION_MS = 15 * 60 * 1000;
 
 try {
   validateEnv();
@@ -109,12 +112,19 @@ app.post<{ Body: AuthCredentialsBody }>(
         .code(400)
         .send({ message: "Пароль должен содержать не менее 8 символов" });
     }
+    if (request.body?.consentAccepted !== true) {
+      return reply.code(400).send({
+        message: "Необходимо согласие на обработку персональных данных",
+      });
+    }
 
     try {
       const user = await prisma.user.create({
         data: {
           email,
           passwordHash: await argon2.hash(password),
+          consentGivenAt: new Date(),
+          consentVersion: CONSENT_VERSION,
         },
         select: {
           id: true,
@@ -392,6 +402,7 @@ interface CreateAppointmentBody {
   patientPhone?: string;
   patientEmail?: string;
   serviceId?: string;
+  consentAccepted?: boolean;
 }
 
 interface AppointmentQuery {
@@ -403,6 +414,7 @@ interface AppointmentQuery {
 interface AuthCredentialsBody {
   email?: string;
   password?: string;
+  consentAccepted?: boolean;
 }
 
 interface UpdateProfileBody {
@@ -643,7 +655,14 @@ app.post<{ Body: CreateAppointmentBody }>(
       patientPhone,
       patientEmail,
       serviceId,
+      consentAccepted,
     } = request.body;
+
+    if (!userId && consentAccepted !== true) {
+      return reply.code(400).send({
+        message: "Необходимо согласие на обработку персональных данных",
+      });
+    }
 
     const parsedStaffId = Number(staffId);
     if (!Number.isSafeInteger(parsedStaffId) || parsedStaffId < 1) {
@@ -678,6 +697,13 @@ app.post<{ Body: CreateAppointmentBody }>(
         .send({ message: "patientName and patientPhone are required" });
     }
 
+    const userConsent = userId
+      ? await prisma.user.findUnique({
+          where: { id: userId },
+          select: { consentGivenAt: true, consentVersion: true },
+        })
+      : null;
+
     const appointment = await prisma.appointment.create({
       data: {
         staffId: parsedStaffId,
@@ -690,6 +716,12 @@ app.post<{ Body: CreateAppointmentBody }>(
         patientEmail: patientEmail ?? null,
         serviceId: serviceId ?? null,
         userId,
+        consentGivenAt: userId
+          ? (userConsent?.consentGivenAt ?? null)
+          : new Date(),
+        consentVersion: userId
+          ? (userConsent?.consentVersion ?? null)
+          : CONSENT_VERSION,
       },
       include: {
         staff: {

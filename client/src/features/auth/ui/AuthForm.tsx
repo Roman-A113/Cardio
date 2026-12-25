@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { ROUTES } from "@/shared/routes";
+import { CONSENT } from "@/shared/constants";
 import { useAuthForm } from "../model/useAuthForm.ts";
 import "./AuthForm.css";
 
@@ -46,6 +48,8 @@ const AuthForm: React.FC = () => {
     setEmail,
     password,
     setPassword,
+    consent,
+    setConsent,
     error,
     submitting,
     submit,
@@ -100,6 +104,22 @@ const AuthForm: React.FC = () => {
               </button>
             </div>
           </div>
+
+          {isRegistering && (
+              <label className="auth-card__consent">
+                <input
+                    type="checkbox"
+                    checked={consent}
+                    onChange={(event) => setConsent(event.target.checked)}
+                />
+                <span>
+                  Я даю{" "}
+                  <Link to={ROUTES.consent} target="_blank" rel="noopener noreferrer">
+                    {CONSENT.linkText}
+                  </Link>
+                </span>
+              </label>
+          )}
 
           {error && (
               <p className="auth-card__error" role="alert">

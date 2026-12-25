@@ -2,46 +2,41 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ApiError } from "@/shared/api";
 import type { Appointment } from "@/entities/appointment/model/types.ts";
-import {getCurrentUser, logoutApi} from "@/entities/user";
 import {getAppointments} from "@/entities/appointment";
+import { useAuth } from "@/features/auth";
 import { ROUTES } from "@/shared/routes";
 
 export type ProfileFormState = {
     firstName: string;
     middleName: string;
-    lastName: string;
     phone: string;
 };
 
 export function useAccount() {
+    const {user, loading: authLoading, logout: logoutAuth} = useAuth();
     const [appointments, setAppointments] = useState<Appointment[]>([]);
-    const [email, setEmail] = useState("");
-    const [initialProfile, setInitialProfile] = useState<ProfileFormState>({
-        firstName: "",
-        middleName: "",
-        lastName: "",
-        phone: "",
-    });
-    const [loading, setLoading] = useState(true);
+    const [appointmentsLoading, setAppointmentsLoading] = useState(true);
     const [error, setError] = useState("");
     const [loggingOut, setLoggingOut] = useState(false);
     const navigate = useNavigate();
 
+    const email = user?.email ?? "";
+    const initialProfile: ProfileFormState = {
+        firstName: user?.firstName ?? "",
+        middleName: user?.middleName ?? "",
+        phone: user?.phone ?? "",
+    };
+
     useEffect(() => {
+        if (authLoading) return;
+        if (!user) {
+            navigate(ROUTES.auth, { replace: true });
+            return;
+        }
+
         let active = true;
-
-        const loadAccount = async () => {
+        const loadAppointments = async () => {
             try {
-                const { user } = await getCurrentUser();
-                if (!active) return;
-                setEmail(user.email);
-                setInitialProfile({
-                    firstName: user.firstName ?? "",
-                    middleName: user.middleName ?? "",
-                    lastName: user.lastName ?? "",
-                    phone: user.phone ?? "",
-                });
-
                 const userAppointments = await getAppointments();
                 if (active) setAppointments(userAppointments);
             } catch (loadError) {
@@ -56,21 +51,21 @@ export function useAccount() {
                     );
                 }
             } finally {
-                if (active) setLoading(false);
+                if (active) setAppointmentsLoading(false);
             }
         };
 
-        void loadAccount();
+        void loadAppointments();
         return () => {
             active = false;
         };
-    }, [navigate]);
+    }, [authLoading, user, navigate]);
 
     const logout = async () => {
         setLoggingOut(true);
         setError("");
         try {
-            await logoutApi();
+            await logoutAuth();
             navigate(ROUTES.auth, { replace: true });
         } catch (logoutError) {
             setError(
@@ -87,7 +82,7 @@ export function useAccount() {
         appointments,
         email,
         initialProfile,
-        loading,
+        loading: authLoading || !user || appointmentsLoading,
         error,
         loggingOut,
         logout,

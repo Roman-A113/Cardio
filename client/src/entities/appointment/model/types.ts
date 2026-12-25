@@ -38,6 +38,7 @@ export interface CreateAppointmentDto {
   patientEmail?: string;
   birthDate?: string;
   serviceId?: string;
+  consentAccepted?: boolean;
 }
 
 export interface DoctorSlot {
