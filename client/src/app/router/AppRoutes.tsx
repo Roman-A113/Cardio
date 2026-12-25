@@ -21,6 +21,7 @@ import SearchResultPage from "@/pages/search";
 import NotFoundPage from "@/pages/not-found";
 import ContactsPage from "@/pages/menu-pages/contacts";
 import AntiCorruptionPage from "@/pages/menu-pages/AntiCorruptionPage";
+import DmsPage from "@/pages/menu-pages/DMSPage";
 
 export function AppRoutes() {
     return (
@@ -45,6 +46,7 @@ export function AppRoutes() {
             <Route path={ROUTES.lk} element={<LKPage/>}/>
             <Route path={ROUTES.search} element={<SearchResultPage/>}/>
             <Route path={ROUTES.antiCorruption} element={<AntiCorruptionPage/>}/>
+            <Route path={ROUTES.dms} element={<DmsPage/>}/>
             <Route path="*" element={<NotFoundPage/>}/>
         </Routes>
 

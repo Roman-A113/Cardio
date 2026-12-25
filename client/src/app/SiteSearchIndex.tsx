@@ -15,6 +15,7 @@ import VacanciesPage from "@/pages/menu-pages/VacanciesPage";
 import VisitingRulesPage from "@/pages/menu-pages/VisitingRulesPage";
 import ContactsPage from "@/pages/menu-pages/contacts";
 import AntiCorruptionPage from "@/pages/menu-pages/AntiCorruptionPage";
+import DmsPage from "@/pages/menu-pages/DMSPage";
 
 const pagesNeedToSearch = [
   { path: ROUTES.history, title: "История", element: <HistoryPage /> },
@@ -66,8 +67,12 @@ const pagesNeedToSearch = [
     path: ROUTES.antiCorruption,
     title: "Противодействие коррупции",
     element: <AntiCorruptionPage />,
-
-  }
+  },
+  {
+    path: ROUTES.dms,
+    title: "ДМС",
+    element: <DmsPage />,
+  },
 ];
 
 

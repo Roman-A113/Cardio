@@ -19,4 +19,5 @@ export const ROUTES = {
     auth: "/auth",
     lk: "/lk",
     search: "/search",
+    dms: "/dms",
 } as const;

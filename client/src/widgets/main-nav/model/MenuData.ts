@@ -55,7 +55,7 @@ const paidServices: MenuItem = {
     { title: "Виды услуг" },
     { title: "Прейскурант", path: ROUTES.priceList },
     { title: "Документы" },
-    { title: "ДМС" },
+    { title: "ДМС", path: ROUTES.dms },
   ],
 };
 
