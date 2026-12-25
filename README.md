@@ -39,6 +39,11 @@ Backend — Node.js + Fastify + TypeScript, frontend — React (Vite), БД — 
    openssl rand -hex 32
    ```
 
+   Для отправки заявок на запись настрой SMTP в `server/.env`. По умолчанию
+   используется Mail.ru и адрес получателя `roman.koles@bk.ru`. Укажи пароль
+   приложения в `SMTP_PASSWORD`; отправитель `SMTP_USER` должен иметь право
+   отправлять письма через SMTP.
+
 3. Подними БД и накати миграцию:
 
    ```bash

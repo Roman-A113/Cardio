@@ -40,6 +40,16 @@ export interface CreateAppointmentDto {
   serviceId?: string;
 }
 
+export interface CreateAppointmentRequestDto {
+  staffId: number;
+  desiredDate: string;
+  patientName: string;
+  patientPhone: string;
+  birthDate: string;
+  patientEmail?: string;
+  comment?: string;
+}
+
 export interface DoctorSlot {
   start: string;
   end: string;

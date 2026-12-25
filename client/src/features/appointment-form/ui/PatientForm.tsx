@@ -1,32 +1,35 @@
 import { useState } from "react";
-import type { CreateAppointmentDto } from "@/entities/appointment/model/types.ts";
 import type { Specialist } from "@/entities/doctor/model/types.ts";
 import { DoctorScheduleInfo } from "./DoctorScheduleInfo.tsx";
-import { formatDateRu, formatSlotTime } from "../lib/utils.ts";
-import {createAppointment} from "@/entities/appointment";
+import { createAppointmentRequest } from "@/entities/appointment";
+
+const minDesiredDate = new Date(
+    Date.now() - new Date().getTimezoneOffset() * 60_000,
+).toISOString().slice(0, 10);
 
 type FormState = {
     patientName: string;
     patientPhone: string;
     patientEmail: string;
     birthDate: string;
+    desiredDate: string;
     comment: string;
 };
 
 type Props = {
     doctor: Specialist;
-    slotStart: string;
     initial: Partial<FormState>;
     onBack: () => void;
     onSuccess: () => void;
 };
 
-export function PatientForm({ doctor, slotStart, initial, onBack, onSuccess }: Props) {
+export function PatientForm({ doctor, initial, onBack, onSuccess }: Props) {
     const [form, setForm] = useState<FormState>({
         patientName: initial.patientName ?? "",
         patientPhone: initial.patientPhone ?? "",
         patientEmail: initial.patientEmail ?? "",
         birthDate: "",
+        desiredDate: "",
         comment: "",
     });
     const [submitting, setSubmitting] = useState(false);
@@ -37,20 +40,18 @@ export function PatientForm({ doctor, slotStart, initial, onBack, onSuccess }: P
         setSubmitting(true);
         setError("");
         try {
-            if (!form.patientName || !form.patientPhone || !form.birthDate) {
-                throw new Error("Заполните ФИО, телефон и дату рождения");
+            if (!form.patientName.trim() || !form.patientPhone.trim() || !form.birthDate || !form.desiredDate) {
+                throw new Error("Заполните ФИО, телефон, дату рождения и желаемую дату приёма");
             }
-            const body: CreateAppointmentDto = {
+            await createAppointmentRequest({
                 staffId: Number(doctor.id),
-                scheduledAt: slotStart,
-                type: "PAID",
-                source: "SITE",
-                comment: `Дата рождения: ${form.birthDate}. ` + (form.comment || ""),
-                patientName: form.patientName,
-                patientPhone: form.patientPhone,
+                desiredDate: form.desiredDate,
+                patientName: form.patientName.trim(),
+                patientPhone: form.patientPhone.trim(),
+                birthDate: form.birthDate,
                 patientEmail: form.patientEmail || undefined,
-            };
-            await createAppointment(body);
+                comment: form.comment.trim() || undefined,
+            });
             onSuccess();
         } catch (err) {
             setError(err instanceof Error ? err.message : "Ошибка записи на приём");
@@ -62,10 +63,16 @@ export function PatientForm({ doctor, slotStart, initial, onBack, onSuccess }: P
     return (
         <form onSubmit={handleSubmit}>
             <DoctorScheduleInfo doctor={doctor} />
-            <div className="schedule-doctor-info">
-                <p><strong>Время:</strong> {formatDateRu(slotStart)} в {formatSlotTime(slotStart)}</p>
-                <p><strong>Тип записи:</strong> Платно</p>
-            </div>
+            <label>
+                Желаемая дата приёма:*
+                <input
+                    type="date"
+                    value={form.desiredDate}
+                    min={minDesiredDate}
+                    onChange={(e) => setForm({ ...form, desiredDate: e.target.value })}
+                    required
+                />
+            </label>
 
             <label>
                 ФИО пациента:*
@@ -113,10 +120,10 @@ export function PatientForm({ doctor, slotStart, initial, onBack, onSuccess }: P
             {error && <div className="appointment-error">{error}</div>}
 
             <button type="button" className="appointment-back-button" onClick={onBack}>
-                Выбрать другое время
+                К списку врачей
             </button>
             <button type="submit" disabled={submitting}>
-                {submitting ? "Оформление…" : "Записаться"}
+                {submitting ? "Отправка…" : "Отправить заявку"}
             </button>
         </form>
     );

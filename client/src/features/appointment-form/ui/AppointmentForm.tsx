@@ -1,32 +1,22 @@
 "use client";
 
 import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
-import type {DoctorSlot} from "@/entities/appointment/model/types.ts";
 import type {Specialist} from "@/entities/doctor/model/types.ts";
 import {useDoctors} from "../model/useDoctors.ts";
 import {useProfile} from "../model/useProfile.ts";
-import {useDoctorSchedule} from "../model/useDoctorSchedule.ts";
 import {DoctorFilters} from "./DoctorFilters.tsx";
 import {DoctorList} from "./DoctorList.tsx";
-import {ScheduleModal} from "./ScheduleModal.tsx";
+import {AppointmentRequestModal} from "./AppointmentRequestModal.tsx";
 import "./AppointmentForm.css";
 
 export default function AppointmentForm() {
     const {doctors, specialties, loading: doctorsLoading, error} = useDoctors();
     const {defaults: profileDefaults, error: profileError} = useProfile();
-    const {
-        availableDates,
-        loading: scheduleLoading,
-        load: loadSchedule,
-        reset: resetSchedule,
-    } = useDoctorSchedule();
 
     const [search, setSearch] = useState("");
     const [specialtyFilter, setSpecialtyFilter] = useState("");
     const [selectedDoctor, setSelectedDoctor] = useState<Specialist | null>(null);
-    const [selectedDate, setSelectedDate] = useState("");
-    const [selectedSlot, setSelectedSlot] = useState<DoctorSlot | null>(null);
-    const [scheduleOpen, setScheduleOpen] = useState(false);
+    const [requestModalOpen, setRequestModalOpen] = useState(false);
     const [message, setMessage] = useState("");
 
     const appointmentTitleRef = useRef<HTMLHeadingElement>(null);
@@ -49,15 +39,13 @@ export default function AppointmentForm() {
         return () => window.removeEventListener("resize", align);
     }, []);
 
-    const handleCloseSchedule = useCallback(() => {
-        resetSchedule();
-        setScheduleOpen(false);
-        setSelectedSlot(null);
+    const closeRequestModal = useCallback(() => {
+        setRequestModalOpen(false);
         setSelectedDoctor(null);
-        setSelectedDate("");
-    }, [resetSchedule]);
+    }, []);
+
     useEffect(() => {
-        if (!scheduleOpen || error) {
+        if (!requestModalOpen || error) {
             return;
         }
 
@@ -68,7 +56,7 @@ export default function AppointmentForm() {
 
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === "Escape") {
-                handleCloseSchedule();
+                closeRequestModal();
             }
         };
 
@@ -78,7 +66,7 @@ export default function AppointmentForm() {
             document.documentElement.style.overflow = previousRootOverflow;
             window.removeEventListener("keydown", handleKeyDown);
         };
-    }, [scheduleOpen, error, handleCloseSchedule]);
+    }, [requestModalOpen, error, closeRequestModal]);
 
     const filteredDoctors = useMemo(() => {
         const terms = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -95,15 +83,12 @@ export default function AppointmentForm() {
 
     const handleSelectDoctor = (doctor: Specialist) => {
         setSelectedDoctor(doctor);
-        setSelectedSlot(null);
-        setSelectedDate("");
-        setScheduleOpen(true);
-        void loadSchedule(Number(doctor.id));
+        setRequestModalOpen(true);
     };
 
     const handleSuccess = () => {
-        setMessage("Запись оформлена успешно!");
-        handleCloseSchedule();
+        setMessage("Данные отправлены на почту. Мы вам перезвоним!");
+        closeRequestModal();
     };
 
     if (error) {
@@ -150,21 +135,11 @@ export default function AppointmentForm() {
                 </div>
             </div>
 
-            {scheduleOpen && selectedDoctor && (
-                <ScheduleModal
+            {requestModalOpen && selectedDoctor && (
+                <AppointmentRequestModal
                     doctor={selectedDoctor}
-                    dates={availableDates}
-                    loading={scheduleLoading}
-                    selectedDate={selectedDate}
-                    selectedSlot={selectedSlot}
                     profileDefaults={profileDefaults}
-                    onClose={handleCloseSchedule}
-                    onSelectDate={(d) => {
-                        setSelectedDate(d);
-                        setSelectedSlot(null);
-                    }}
-                    onSelectSlot={setSelectedSlot}
-                    onBackToSlots={() => setSelectedSlot(null)}
+                    onClose={closeRequestModal}
                     onSuccess={handleSuccess}
                 />
             )}

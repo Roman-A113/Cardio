@@ -2,6 +2,7 @@ import fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import fastifyJwt from "@fastify/jwt";
 import cookie from "@fastify/cookie";
 import argon2 from "argon2";
+import nodemailer from "nodemailer";
 import "dotenv/config";
 import cors from "@fastify/cors";
 import { env, validateEnv } from "./config/env.js";
@@ -51,6 +52,10 @@ const setAuthCookie = async (
 
 const isEmail = (email: string) =>
   email.length <= 254 && EMAIL_PATTERN.test(email);
+const isDateOnly = (date: string) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+  !Number.isNaN(Date.parse(`${date}T00:00:00.000Z`)) &&
+  new Date(`${date}T00:00:00.000Z`).toISOString().slice(0, 10) === date;
 
 app.post<{ Body: AuthCredentialsBody }>(
   "/api/auth/register",
@@ -284,6 +289,16 @@ interface CreateAppointmentBody {
   serviceId?: string;
 }
 
+interface CreateAppointmentRequestBody {
+  staffId?: number;
+  desiredDate?: string;
+  patientName?: string;
+  patientPhone?: string;
+  birthDate?: string;
+  patientEmail?: string;
+  comment?: string;
+}
+
 interface AppointmentQuery {
   staffId: string;
   date?: string; // YYYY-MM-DD
@@ -504,6 +519,127 @@ app.get<{ Querystring: AppointmentQuery }>(
           }
         : null,
     }));
+  },
+);
+
+app.post<{ Body: CreateAppointmentRequestBody }>(
+  "/api/appointment-requests",
+  async (request, reply) => {
+    const body = request.body ?? {};
+    const {
+      staffId,
+      desiredDate,
+      patientName,
+      patientPhone,
+      birthDate,
+      patientEmail,
+      comment,
+    } = body;
+
+    if (!Number.isSafeInteger(staffId) || !staffId || staffId < 1) {
+      return reply.code(400).send({ message: "Выберите врача" });
+    }
+    if (typeof desiredDate !== "string" || !isDateOnly(desiredDate)) {
+      return reply.code(400).send({ message: "Укажите корректную дату приёма" });
+    }
+    if (
+      typeof patientName !== "string" ||
+      !patientName.trim() ||
+      patientName.length > 200
+    ) {
+      return reply.code(400).send({ message: "Укажите ФИО (не более 200 символов)" });
+    }
+    if (
+      typeof patientPhone !== "string" ||
+      !patientPhone.trim() ||
+      patientPhone.length > 50
+    ) {
+      return reply.code(400).send({ message: "Укажите корректный номер телефона" });
+    }
+    if (typeof birthDate !== "string" || !isDateOnly(birthDate)) {
+      return reply.code(400).send({ message: "Укажите корректную дату рождения" });
+    }
+    if (
+      patientEmail !== undefined &&
+      (typeof patientEmail !== "string" || !isEmail(patientEmail))
+    ) {
+      return reply.code(400).send({ message: "Укажите корректный email" });
+    }
+    if (
+      comment !== undefined &&
+      (typeof comment !== "string" || comment.length > 5000)
+    ) {
+      return reply.code(400).send({ message: "Комментарий слишком длинный" });
+    }
+
+    const doctor = await prisma.medicalStaff.findUnique({
+      where: { id: staffId },
+      include: { specialty: { select: { name: true } } },
+    });
+    if (!doctor) {
+      return reply.code(404).send({ message: "Врач не найден" });
+    }
+
+    if (
+      !env.SMTP_HOST ||
+      !Number.isSafeInteger(env.SMTP_PORT) ||
+      env.SMTP_PORT < 1 ||
+      !env.SMTP_USER ||
+      !env.SMTP_PASSWORD ||
+      !env.MAIL_FROM ||
+      !env.MAIL_TO
+    ) {
+      request.log.error("Appointment email is not configured");
+      return reply.code(503).send({
+        message: "Отправка заявок временно недоступна. Попробуйте позже.",
+      });
+    }
+
+    const transport = nodemailer.createTransport({
+      host: env.SMTP_HOST,
+      port: env.SMTP_PORT,
+      secure: env.SMTP_SECURE,
+      auth: { user: env.SMTP_USER, pass: env.SMTP_PASSWORD },
+    });
+    const doctorName = [
+      doctor.lastName,
+      doctor.firstName,
+      doctor.middleName,
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    try {
+      await transport.sendMail({
+        from: env.MAIL_FROM,
+        to: env.MAIL_TO,
+        replyTo: patientEmail || undefined,
+        subject: `Заявка на приём: ${doctorName}`,
+        text: [
+          "Новая заявка на запись с сайта",
+          "",
+          `Врач: ${doctorName}`,
+          `Специальность: ${doctor.specialty?.name ?? "не указана"}`,
+          `Желаемая дата приёма: ${desiredDate}`,
+          `ФИО пациента: ${patientName.trim()}`,
+          `Телефон: ${patientPhone.trim()}`,
+          `Дата рождения: ${birthDate}`,
+          `Email пациента: ${patientEmail || "не указан"}`,
+          `Комментарий: ${comment?.trim() || "нет"}`,
+        ].join("\n"),
+      });
+    } catch (error) {
+      request.log.error({ err: error }, "Failed to send appointment request email");
+      return reply.code(502).send({
+        message: "Не удалось отправить заявку. Попробуйте ещё раз позже.",
+      });
+    } finally {
+      transport.close();
+    }
+
+    return reply.code(201).send({
+      message: "Данные отправлены на почту. Мы вам перезвоним!",
+    });
   },
 );
 
