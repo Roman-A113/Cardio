@@ -9,7 +9,7 @@ type ProfileDefaults = {
 };
 
 export function useProfile() {
-    const {user} = useAuth();
+    const {user, loading} = useAuth();
 
     const defaults = useMemo<ProfileDefaults>(
         () => ({
@@ -21,5 +21,5 @@ export function useProfile() {
         [user],
     );
 
-    return { defaults };
+    return { defaults, loading };
 }

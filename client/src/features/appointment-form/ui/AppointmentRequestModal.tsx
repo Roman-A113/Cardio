@@ -9,6 +9,7 @@ type Props = {
         patientPhone: string;
         patientEmail: string;
     };
+    profileLoading: boolean;
     onClose: () => void;
     onSuccess: () => void;
 };
@@ -16,6 +17,7 @@ type Props = {
 export function AppointmentRequestModal({
                                   doctor,
                                   profileDefaults,
+                                  profileLoading,
                                   onClose,
                                   onSuccess,
                               }: Props) {
@@ -41,12 +43,16 @@ export function AppointmentRequestModal({
                 <h3 id="appointment-request-modal-title">Заявка на приём</h3>
 
                 <div className="appointment-request-modal-scroll">
-                    <PatientForm
-                        doctor={doctor}
-                        initial={profileDefaults}
-                        onBack={onClose}
-                        onSuccess={onSuccess}
-                    />
+                    {profileLoading ? (
+                        <p role="status">Загружаем данные профиля…</p>
+                    ) : (
+                        <PatientForm
+                            doctor={doctor}
+                            initial={profileDefaults}
+                            onBack={onClose}
+                            onSuccess={onSuccess}
+                        />
+                    )}
                 </div>
             </section>
         </div>

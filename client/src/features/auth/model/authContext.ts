@@ -5,6 +5,7 @@ export type AuthContextValue = {
     user: AuthUser | null;
     loading: boolean;
     refresh: () => Promise<AuthUser | null>;
+    updateUser: (user: AuthUser) => void;
     logout: () => Promise<void>;
 };
 

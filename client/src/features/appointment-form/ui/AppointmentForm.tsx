@@ -11,7 +11,7 @@ import "./AppointmentForm.css";
 
 export default function AppointmentForm() {
     const {doctors, specialties, loading: doctorsLoading, error} = useDoctors();
-    const {defaults: profileDefaults} = useProfile();
+    const {defaults: profileDefaults, loading: profileLoading} = useProfile();
 
     const [search, setSearch] = useState("");
     const [specialtyFilter, setSpecialtyFilter] = useState("");
@@ -136,6 +136,7 @@ export default function AppointmentForm() {
                 <AppointmentRequestModal
                     doctor={selectedDoctor}
                     profileDefaults={profileDefaults}
+                    profileLoading={profileLoading}
                     onClose={closeRequestModal}
                     onSuccess={handleSuccess}
                 />

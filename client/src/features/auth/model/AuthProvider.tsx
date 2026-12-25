@@ -24,6 +24,10 @@ export const AuthProvider: React.FC<{children: React.ReactNode}> = ({children}) 
         }
     }, []);
 
+    const updateUser = useCallback((updatedUser: AuthUser) => {
+        setUser(updatedUser);
+    }, []);
+
     useEffect(() => {
         let active = true;
 
@@ -50,8 +54,8 @@ export const AuthProvider: React.FC<{children: React.ReactNode}> = ({children}) 
     }, []);
 
     const value = useMemo(
-        () => ({user, loading, refresh, logout}),
-        [user, loading, refresh, logout],
+        () => ({user, loading, refresh, updateUser, logout}),
+        [user, loading, refresh, updateUser, logout],
     );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
