@@ -303,6 +303,71 @@ export default function AntiCorruptionPage() {
                         размещен в здании по адресу ул. 8 Марта 78А.
                     </p>
                 </article>
+                <article className="patient-info-card">
+                    <h2>Полезные документы</h2>
+                    <ul>
+                        <li>
+                            <a
+                                className="patient-info-link"
+                                href="/docs/anti-corruption/what_is_anti_corruption.pdf"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Что такое противодействие коррупции
+                            </a>
+                        </li>
+                        <li>
+                            <a
+                                className="patient-info-link"
+                                href="/docs/anti-corruption/hystory.pdf"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                История противодействия коррупции
+                            </a>
+                        </li>
+                        <li>
+                            <a
+                                className="patient-info-link"
+                                href="/docs/anti-corruption/uk.pdf"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Уголовный кодекс РФ (извлечения)
+                            </a>
+                        </li>
+                        <li>
+                            <a
+                                className="patient-info-link"
+                                href="/docs/anti-corruption/uk_new.pdf"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Уголовный кодекс РФ (актуальная редакция)
+                            </a>
+                        </li>
+                        <li>
+                            <a
+                                className="patient-info-link"
+                                href="/docs/anti-corruption/wattodo.pdf"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Что делать при предложении или вымогательстве взятки
+                            </a>
+                        </li>
+                        <li>
+                            <a
+                                className="patient-info-link"
+                                href="/docs/anti-corruption/holyday.pdf"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Международный день борьбы с коррупцией
+                            </a>
+                        </li>
+                    </ul>
+                </article>
             </div>
         </section>
     );
