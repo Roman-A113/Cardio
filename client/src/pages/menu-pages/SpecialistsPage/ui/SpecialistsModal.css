@@ -40,6 +40,118 @@
   line-height: var(--line-height-tight);
 }
 
+.specialists-page__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.specialists-page__heading h1 {
+  margin: 0;
+}
+
+.specialists-admin-button,
+.specialist-admin-actions button,
+.specialist-editor__actions button {
+  padding: 10px 14px;
+  border: 1px solid var(--color-coral);
+  border-radius: var(--radius-md);
+  background: var(--color-coral);
+  color: var(--color-text-inverse);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.specialists-admin-button:hover,
+.specialist-admin-actions button:hover,
+.specialist-editor__actions button[type="submit"]:hover {
+  background: var(--color-coral-hover);
+  border-color: var(--color-coral-hover);
+}
+
+.specialist-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.specialist-admin-actions .specialists-message--error {
+  flex-basis: 100%;
+}
+
+.specialist-admin-actions button:last-child,
+.specialist-editor__actions button[type="button"] {
+  border-color: var(--color-border-soft-alt);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+.specialist-admin-actions button:last-child:hover,
+.specialist-editor__actions button[type="button"]:hover {
+  background: var(--color-search-surface);
+}
+
+.specialist-admin-actions button:disabled,
+.specialist-editor__actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.specialists-modal--editor {
+  width: min(760px, 100%);
+}
+
+.specialist-editor {
+  display: grid;
+  gap: 14px;
+  padding-bottom: 8px;
+}
+
+.specialist-editor label {
+  display: grid;
+  gap: 5px;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.specialist-editor input,
+.specialist-editor select,
+.specialist-editor textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-soft-alt);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-weight: var(--font-weight-regular);
+}
+
+.specialist-editor textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.specialist-editor input:focus,
+.specialist-editor select:focus,
+.specialist-editor textarea:focus {
+  border-color: var(--color-coral);
+  outline: 2px solid rgb(var(--color-coral-rgb) / 15%);
+}
+
+.specialist-editor__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
 .specialists-modal__content {
   flex: 1 1 auto;
   min-height: 0;
@@ -178,8 +290,7 @@
 
 .specialist-card:hover,
 .specialist-card:focus-visible {
-  border-color: var(--color-creamy);
-  background-color: var(--color-creamy);
+  border-color: var(--color-coral);
 }
 
 .specialist-card__name {

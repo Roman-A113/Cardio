@@ -134,14 +134,15 @@
     background-color 0.2s;
 }
 
-.doctor-card:hover {
-  border-color: var(--color-lilac);
-  box-shadow: 0 2px 8px rgb(var(--color-lavender-rgb) / 20%);
-}
-
 .doctor-card.selected {
   border-color: var(--color-lilac);
   background: rgb(var(--color-lavender-rgb) / 10%);
+}
+
+.doctor-card:hover,
+.doctor-card:focus-visible {
+  border-color: var(--color-coral);
+  box-shadow: 0 2px 8px rgb(var(--color-coral-rgb) / 18%);
 }
 
 .doctor-info strong {
@@ -222,7 +223,7 @@
   background: rgb(var(--color-lavender-rgb) / 10%);
 }
 
-.schedule-modal-backdrop {
+.appointment-request-modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 1000;
@@ -235,7 +236,7 @@
   box-sizing: border-box;
 }
 
-.schedule-modal {
+.appointment-request-modal {
   position: relative;
   width: min(900px, 100%);
   max-height: calc(100vh - 72px);
@@ -251,7 +252,7 @@
   box-sizing: border-box;
 }
 
-.schedule-modal-scroll {
+.appointment-request-modal-scroll {
   flex: 0 1 auto;
   min-height: 0;
   max-height: calc(100vh - 220px);
@@ -265,7 +266,7 @@
   box-sizing: border-box;
 }
 
-.schedule-modal h3 {
+.appointment-request-modal h3 {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -300,7 +301,7 @@
   overflow-wrap: anywhere;
 }
 
-.schedule-modal-close {
+.appointment-request-modal-close {
   position: absolute;
   top: 10px;
   right: 0;
@@ -316,7 +317,7 @@
   cursor: pointer;
 }
 
-.schedule-modal-close:hover {
+.appointment-request-modal-close:hover {
   color: var(--color-lilac);
   opacity: 0.8;
 }
@@ -371,6 +372,26 @@
   cursor: not-allowed;
 }
 
+.appointment-form form .appointment-consent {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 400;
+}
+
+.appointment-form form .appointment-consent input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  padding: 0;
+}
+
+.appointment-form .appointment-consent a {
+  color: var(--color-lilac);
+  text-decoration: underline;
+}
+
 .appointment-back-button {
   margin-top: 8px;
   padding: 10px;
@@ -388,33 +409,33 @@
 }
 
 @media (max-width: 600px) {
-  .schedule-modal {
+  .appointment-request-modal {
     max-height: calc(100vh - 80px);
     max-height: calc(100dvh - 80px);
   }
 
-  .schedule-modal-scroll {
+  .appointment-request-modal-scroll {
     max-height: calc(100vh - 230px);
     max-height: calc(100dvh - 230px);
   }
 
-  .schedule-modal-backdrop {
+  .appointment-request-modal-backdrop {
     padding: 64px 12px 16px;
   }
 }
 
 @media (min-width: 601px) and (max-width: 1020px) {
-  .schedule-modal {
+  .appointment-request-modal {
     max-height: calc(100vh - 100px);
     max-height: calc(100dvh - 100px);
   }
 
-  .schedule-modal-scroll {
+  .appointment-request-modal-scroll {
     max-height: calc(100vh - 250px);
     max-height: calc(100dvh - 250px);
   }
 
-  .schedule-modal-backdrop {
+  .appointment-request-modal-backdrop {
     padding-top: 64px;
   }
 }

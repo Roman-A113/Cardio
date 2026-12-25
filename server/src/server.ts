@@ -1,10 +1,18 @@
 import fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import fastifyJwt from "@fastify/jwt";
 import cookie from "@fastify/cookie";
+import rateLimit from "@fastify/rate-limit";
 import argon2 from "argon2";
+import nodemailer from "nodemailer";
 import "dotenv/config";
 import cors from "@fastify/cors";
+import type { Prisma } from "./generated/client.js";
 import { env, validateEnv } from "./config/env.js";
+import {
+  CONSENT_VERSION,
+  LOCKOUT_DURATION_MS,
+  MAX_FAILED_LOGIN_ATTEMPTS,
+} from "./config/constants.js";
 import { prisma } from "./db/data-source.js";
 
 type UserRole = "PATIENT" | "ADMIN" | "DOCTOR";
@@ -16,9 +24,81 @@ declare module "@fastify/jwt" {
   }
 }
 
-const app = fastify({ logger: true });
+const app = fastify({ logger: true, trustProxy: env.TRUST_PROXY });
 const AUTH_COOKIE_NAME = "cardio_session";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+try {
+  validateEnv();
+
+  await app.register(cors, {
+    origin: "http://localhost:5173",
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
+  });
+  await app.register(cookie);
+  await app.register(fastifyJwt, {
+    secret: env.JWT_SECRET,
+    cookie: {
+      cookieName: AUTH_COOKIE_NAME,
+      signed: false,
+    },
+  });
+  await app.register(rateLimit, {
+    global: false,
+    errorResponseBuilder: () => ({
+      statusCode: 429,
+      message: "Слишком много попыток. Попробуйте позже",
+    }),
+  });
+} catch (error) {
+  app.log.error({ err: error }, "Error during server startup");
+  process.exit(1);
+}
+
+const DUMMY_PASSWORD_HASH = await argon2.hash("timing-protection-dummy");
+
+const ensureAdminAccount = async () => {
+  const email = env.ADMIN_EMAIL.trim().toLowerCase();
+  const existing = await prisma.user.findUnique({
+    where: { email },
+    select: { id: true, role: true },
+  });
+
+  if (existing?.role === "ADMIN") {
+    app.log.info("Admin account already exists");
+    return;
+  }
+
+  const passwordHash = await argon2.hash(env.ADMIN_PASSWORD);
+
+  if (existing) {
+    await prisma.user.update({
+      where: { id: existing.id },
+      data: {
+        passwordHash,
+        role: "ADMIN",
+        failedLoginAttempts: 0,
+        lockedUntil: null,
+        lastFailedLoginAt: null,
+      },
+      select: { id: true },
+    });
+    app.log.info("Existing account promoted to admin from environment");
+    return;
+  }
+
+  await prisma.user.create({
+    data: {
+      email,
+      passwordHash,
+      role: "ADMIN",
+    },
+    select: { id: true },
+  });
+  app.log.info("Admin account created from environment");
+};
 
 app.get("/", async () => {
   return "Hello, World!";
@@ -29,6 +109,12 @@ const authenticate = async (request: FastifyRequest, reply: FastifyReply) => {
     await request.jwtVerify();
   } catch {
     return reply.code(401).send({ message: "Требуется вход в аккаунт" });
+  }
+};
+
+const requireAdmin = async (request: FastifyRequest, reply: FastifyReply) => {
+  if (request.user.role !== "ADMIN") {
+    return reply.code(403).send({ message: "Недостаточно прав" });
   }
 };
 
@@ -51,9 +137,18 @@ const setAuthCookie = async (
 
 const isEmail = (email: string) =>
   email.length <= 254 && EMAIL_PATTERN.test(email);
+const isDateOnly = (date: string) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+  !Number.isNaN(Date.parse(`${date}T00:00:00.000Z`)) &&
+  new Date(`${date}T00:00:00.000Z`).toISOString().slice(0, 10) === date;
 
 app.post<{ Body: AuthCredentialsBody }>(
   "/api/auth/register",
+  {
+    config: {
+      rateLimit: { max: 3, timeWindow: "1 hour" },
+    },
+  },
   async (request, reply) => {
     const email =
       typeof request.body?.email === "string"
@@ -70,12 +165,19 @@ app.post<{ Body: AuthCredentialsBody }>(
         .code(400)
         .send({ message: "Пароль должен содержать не менее 8 символов" });
     }
+    if (request.body?.consentAccepted !== true) {
+      return reply.code(400).send({
+        message: "Необходимо согласие на обработку персональных данных",
+      });
+    }
 
     try {
       const user = await prisma.user.create({
         data: {
           email,
           passwordHash: await argon2.hash(password),
+          consentGivenAt: new Date(),
+          consentVersion: CONSENT_VERSION,
         },
         select: {
           id: true,
@@ -108,6 +210,23 @@ app.post<{ Body: AuthCredentialsBody }>(
 
 app.post<{ Body: AuthCredentialsBody }>(
   "/api/auth/login",
+  {
+    config: {
+      rateLimit: {
+        max: 5,
+        timeWindow: "10 minutes",
+        hook: "preHandler",
+        keyGenerator: (request) => {
+          const body = request.body as AuthCredentialsBody | undefined;
+          const email =
+            typeof body?.email === "string"
+              ? body.email.trim().toLowerCase()
+              : "-";
+          return `${request.ip}:${email}`;
+        },
+      },
+    },
+  },
   async (request, reply) => {
     const email =
       typeof request.body?.email === "string"
@@ -121,12 +240,63 @@ app.post<{ Body: AuthCredentialsBody }>(
     }
 
     const user = await prisma.user.findUnique({ where: { email } });
-    if (
-      !user ||
-      !user.email ||
-      !(await argon2.verify(user.passwordHash, password))
-    ) {
+    const now = new Date();
+
+    if (user?.lockedUntil && user.lockedUntil > now) {
+      const retryAfter = Math.ceil(
+        (user.lockedUntil.getTime() - now.getTime()) / 1000,
+      );
+      reply.header("Retry-After", String(retryAfter));
+      return reply.code(429).send({
+        message: "Слишком много попыток. Попробуйте позже",
+      });
+    }
+
+    const passwordMatches = user
+      ? await argon2.verify(user.passwordHash, password)
+      : await argon2.verify(DUMMY_PASSWORD_HASH, password).then(() => false);
+
+    if (!user || !user.email || !passwordMatches) {
+      if (user) {
+        const previousAttempts =
+          user.lockedUntil && user.lockedUntil <= now
+            ? 0
+            : user.failedLoginAttempts;
+        const attempts = previousAttempts + 1;
+        const lockedUntil =
+          attempts >= MAX_FAILED_LOGIN_ATTEMPTS
+            ? new Date(now.getTime() + LOCKOUT_DURATION_MS)
+            : null;
+
+        await prisma.user.update({
+          where: { id: user.id },
+          data: {
+            failedLoginAttempts: attempts,
+            lastFailedLoginAt: now,
+            lockedUntil,
+          },
+        });
+
+        if (lockedUntil) {
+          reply.header("Retry-After", String(LOCKOUT_DURATION_MS / 1000));
+          return reply.code(429).send({
+            message: "Слишком много попыток. Попробуйте позже",
+          });
+        }
+      }
+
       return reply.code(401).send({ message: "Неверный email или пароль" });
+    }
+
+    if (user.failedLoginAttempts !== 0 || user.lockedUntil !== null) {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          failedLoginAttempts: 0,
+          lockedUntil: null,
+          lastFailedLoginAt: null,
+        },
+      });
     }
 
     await setAuthCookie(reply, { ...user, email: user.email });
@@ -176,7 +346,10 @@ app.get(
 
 app.patch<{ Body: UpdateProfileBody }>(
   "/api/auth/profile",
-  { preHandler: authenticate },
+  {
+    preHandler: authenticate,
+    config: { rateLimit: { max: 30, timeWindow: "1 minute" } },
+  },
   async (request, reply) => {
     const body = request.body;
     if (!body || typeof body !== "object") {
@@ -272,6 +445,22 @@ interface StaffQuery {
   specialtyId?: string;
 }
 
+interface MedicalStaffMutationBody {
+  staffType?: string;
+  lastName?: string;
+  firstName?: string;
+  middleName?: string | null;
+  employmentType?: string;
+  position?: string;
+  education?: string | null;
+  certificate?: string | null;
+  category?: string | null;
+  experienceYears?: number | null;
+  photoUrl?: string | null;
+  specialtyId?: number | null;
+  departmentId?: number | null;
+}
+
 interface CreateAppointmentBody {
   staffId: number;
   scheduledAt: string;
@@ -282,6 +471,19 @@ interface CreateAppointmentBody {
   patientPhone?: string;
   patientEmail?: string;
   serviceId?: string;
+  consentAccepted?: boolean;
+}
+
+interface CreateAppointmentRequestBody {
+  staffId?: number;
+  desiredDate?: string;
+  firstName?: string;
+  middleName?: string;
+  patientPhone?: string;
+  birthDate?: string;
+  patientEmail?: string;
+  comment?: string;
+  consentAccepted?: boolean;
 }
 
 interface AppointmentQuery {
@@ -293,6 +495,7 @@ interface AppointmentQuery {
 interface AuthCredentialsBody {
   email?: string;
   password?: string;
+  consentAccepted?: boolean;
 }
 
 interface UpdateProfileBody {
@@ -352,6 +555,11 @@ const getMedicalStaff = async (staffType: StaffType, filters: StaffFilters) => {
 
   return staff.map((doctor) => ({
     id: String(doctor.id),
+    staffType: doctor.staffType,
+    employmentType: doctor.employmentType,
+    specialtyId: doctor.specialtyId,
+    departmentId: doctor.departmentId,
+    experienceYears: doctor.experienceYears,
     group:
       doctor.staffType === "DOCTOR" ? "Врачи" : "Средний медицинский персонал",
     lastName: doctor.lastName,
@@ -390,6 +598,221 @@ const registerMedicalStaffRoute = (path: string, staffType: StaffType) => {
 registerMedicalStaffRoute("/api/medical-staff", "ALL");
 registerMedicalStaffRoute("/api/doctors", "DOCTOR");
 registerMedicalStaffRoute("/api/nurses", "NURSE");
+
+const parseMedicalStaffBody = (
+  body: MedicalStaffMutationBody | undefined,
+): { data?: Prisma.MedicalStaffUncheckedCreateInput; message?: string } => {
+  if (!body || typeof body !== "object") {
+    return { message: "Некорректные данные специалиста" };
+  }
+
+  if (body.staffType !== "DOCTOR" && body.staffType !== "NURSE") {
+    return { message: "Выберите категорию специалиста" };
+  }
+  if (body.employmentType !== "MAIN" && body.employmentType !== "PART_TIME") {
+    return { message: "Выберите вид работы" };
+  }
+
+  const firstName = body.firstName;
+  const lastName = body.lastName;
+  const position = body.position;
+  if (
+    typeof firstName !== "string" ||
+    !firstName.trim() ||
+    firstName.trim().length > 100 ||
+    typeof lastName !== "string" ||
+    !lastName.trim() ||
+    lastName.trim().length > 100 ||
+    typeof position !== "string" ||
+    !position.trim() ||
+    position.trim().length > 255
+  ) {
+    return { message: "Заполните имя, фамилию и должность специалиста" };
+  }
+
+  const optionalTextFields = [
+    [body.middleName, 100],
+    [body.education, Number.POSITIVE_INFINITY],
+    [body.certificate, Number.POSITIVE_INFINITY],
+    [body.category, Number.POSITIVE_INFINITY],
+    [body.photoUrl, 500],
+  ] as const;
+  if (
+    optionalTextFields.some(
+      ([value, maxLength]) =>
+        value !== undefined &&
+        value !== null &&
+        (typeof value !== "string" || value.length > maxLength),
+    )
+  ) {
+    return { message: "Проверьте дополнительные данные специалиста" };
+  }
+
+  for (const [field, id] of [
+    ["specialtyId", body.specialtyId],
+    ["departmentId", body.departmentId],
+  ] as const) {
+    if (
+      id !== undefined &&
+      id !== null &&
+      (!Number.isSafeInteger(id) || id < 1)
+    ) {
+      return { message: `Некорректное значение поля ${field}` };
+    }
+  }
+  if (
+    body.experienceYears !== undefined &&
+    body.experienceYears !== null &&
+    (!Number.isSafeInteger(body.experienceYears) ||
+      body.experienceYears < 0 ||
+      body.experienceYears > 100)
+  ) {
+    return { message: "Стаж должен быть целым числом от 0 до 100" };
+  }
+
+  return {
+    data: {
+      staffType: body.staffType,
+      lastName: lastName.trim(),
+      firstName: firstName.trim(),
+      middleName: body.middleName?.trim() || null,
+      employmentType: body.employmentType,
+      position: position.trim(),
+      education: body.education?.trim() || null,
+      certificate: body.certificate?.trim() || null,
+      category: body.category?.trim() || null,
+      experienceYears: body.experienceYears ?? null,
+      photoUrl: body.photoUrl?.trim() || null,
+      specialtyId: body.specialtyId ?? null,
+      departmentId: body.departmentId ?? null,
+    },
+  };
+};
+
+const validateMedicalStaffRelations = async (
+  data: Prisma.MedicalStaffUncheckedCreateInput,
+) => {
+  if (
+    data.specialtyId !== null &&
+    !(await prisma.specialty.findUnique({ where: { id: data.specialtyId } }))
+  ) {
+    return "Выбранная специальность не найдена";
+  }
+  if (
+    data.departmentId !== null &&
+    !(await prisma.department.findUnique({ where: { id: data.departmentId } }))
+  ) {
+    return "Выбранное подразделение не найдено";
+  }
+  return null;
+};
+
+app.post<{ Body: MedicalStaffMutationBody }>(
+  "/api/medical-staff",
+  { preHandler: [authenticate, requireAdmin] },
+  async (request, reply) => {
+    const parsed = parseMedicalStaffBody(request.body);
+    if (!parsed.data) {
+      return reply.code(400).send({ message: parsed.message });
+    }
+
+    const relationError = await validateMedicalStaffRelations(parsed.data);
+    if (relationError) {
+      return reply.code(400).send({ message: relationError });
+    }
+
+    const specialist = await prisma.medicalStaff.create({
+      data: parsed.data,
+      select: { id: true },
+    });
+    return reply.code(201).send({ id: specialist.id });
+  },
+);
+
+app.put<{
+  Params: { id: string };
+  Body: MedicalStaffMutationBody;
+}>(
+  "/api/medical-staff/:id",
+  { preHandler: [authenticate, requireAdmin] },
+  async (request, reply) => {
+    const id = Number(request.params.id);
+    if (!Number.isSafeInteger(id) || id < 1) {
+      return reply.code(400).send({ message: "Некорректный ID специалиста" });
+    }
+
+    const parsed = parseMedicalStaffBody(request.body);
+    if (!parsed.data) {
+      return reply.code(400).send({ message: parsed.message });
+    }
+
+    const relationError = await validateMedicalStaffRelations(parsed.data);
+    if (relationError) {
+      return reply.code(400).send({ message: relationError });
+    }
+
+    try {
+      await prisma.medicalStaff.update({
+        where: { id },
+        data: parsed.data,
+      });
+      return { message: "Данные специалиста сохранены" };
+    } catch (error) {
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === "P2025"
+      ) {
+        return reply.code(404).send({ message: "Специалист не найден" });
+      }
+      throw error;
+    }
+  },
+);
+
+app.delete<{ Params: { id: string } }>(
+  "/api/medical-staff/:id",
+  { preHandler: [authenticate, requireAdmin] },
+  async (request, reply) => {
+    const id = Number(request.params.id);
+    if (!Number.isSafeInteger(id) || id < 1) {
+      return reply.code(400).send({ message: "Некорректный ID специалиста" });
+    }
+
+    try {
+      await prisma.medicalStaff.delete({ where: { id } });
+      return { message: "Специалист удалён" };
+    } catch (error) {
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === "P2025"
+      ) {
+        return reply.code(404).send({ message: "Специалист не найден" });
+      }
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === "P2003"
+      ) {
+        return reply.code(409).send({
+          message: "Нельзя удалить специалиста, у которого есть записи на приём",
+        });
+      }
+      throw error;
+    }
+  },
+);
+
+app.get("/api/departments", async () =>
+  prisma.department.findMany({
+    select: { id: true, name: true },
+    orderBy: { name: "asc" },
+  }),
+);
 
 app.get<{ Querystring: { staffType?: string } }>(
   "/api/specialties",
@@ -507,8 +930,154 @@ app.get<{ Querystring: AppointmentQuery }>(
   },
 );
 
+app.post<{ Body: CreateAppointmentRequestBody }>(
+  "/api/appointment-requests",
+  {
+    config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
+  },
+  async (request, reply) => {
+    const body = request.body ?? {};
+    const {
+      staffId,
+      desiredDate,
+      firstName,
+      middleName,
+      patientPhone,
+      birthDate,
+      patientEmail,
+      comment,
+      consentAccepted,
+    } = body;
+
+    if (!Number.isSafeInteger(staffId) || !staffId || staffId < 1) {
+      return reply.code(400).send({ message: "Выберите врача" });
+    }
+    if (typeof desiredDate !== "string" || !isDateOnly(desiredDate)) {
+      return reply.code(400).send({ message: "Укажите корректную дату приёма" });
+    }
+    if (
+      typeof firstName !== "string" ||
+      !firstName.trim() ||
+      firstName.length > 100
+    ) {
+      return reply.code(400).send({ message: "Укажите имя (не более 100 символов)" });
+    }
+    if (
+      middleName !== undefined &&
+      (typeof middleName !== "string" || middleName.length > 100)
+    ) {
+      return reply.code(400).send({ message: "Отчество слишком длинное" });
+    }
+    if (
+      typeof patientPhone !== "string" ||
+      !patientPhone.trim() ||
+      patientPhone.length > 50
+    ) {
+      return reply.code(400).send({ message: "Укажите корректный номер телефона" });
+    }
+    if (typeof birthDate !== "string" || !isDateOnly(birthDate)) {
+      return reply.code(400).send({ message: "Укажите корректную дату рождения" });
+    }
+    if (
+      patientEmail !== undefined &&
+      (typeof patientEmail !== "string" || !isEmail(patientEmail))
+    ) {
+      return reply.code(400).send({ message: "Укажите корректный email" });
+    }
+    if (
+      comment !== undefined &&
+      (typeof comment !== "string" || comment.length > 5000)
+    ) {
+      return reply.code(400).send({ message: "Комментарий слишком длинный" });
+    }
+    if (request.cookies[AUTH_COOKIE_NAME]) {
+      try {
+        await request.jwtVerify();
+      } catch {
+        return reply.code(401).send({ message: "Требуется повторный вход" });
+      }
+    } else if (consentAccepted !== true) {
+      return reply.code(400).send({
+        message: "Необходимо согласие на обработку персональных данных",
+      });
+    }
+
+    const doctor = await prisma.medicalStaff.findUnique({
+      where: { id: staffId },
+      include: { specialty: { select: { name: true } } },
+    });
+    if (!doctor) {
+      return reply.code(404).send({ message: "Врач не найден" });
+    }
+
+    if (
+      !env.SMTP_HOST ||
+      !Number.isSafeInteger(env.SMTP_PORT) ||
+      env.SMTP_PORT < 1 ||
+      !env.SMTP_USER ||
+      !env.SMTP_PASSWORD ||
+      !env.MAIL_FROM ||
+      !env.MAIL_TO
+    ) {
+      request.log.error("Appointment email is not configured");
+      return reply.code(503).send({
+        message: "Отправка заявок временно недоступна. Попробуйте позже.",
+      });
+    }
+
+    const transport = nodemailer.createTransport({
+      host: env.SMTP_HOST,
+      port: env.SMTP_PORT,
+      secure: env.SMTP_SECURE,
+      auth: { user: env.SMTP_USER, pass: env.SMTP_PASSWORD },
+    });
+    const doctorName = [
+      doctor.lastName,
+      doctor.firstName,
+      doctor.middleName,
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    try {
+      await transport.sendMail({
+        from: env.MAIL_FROM,
+        to: env.MAIL_TO,
+        replyTo: patientEmail || undefined,
+        subject: `Заявка на приём: ${doctorName}`,
+        text: [
+          "Новая заявка на запись с сайта",
+          "",
+          `Врач: ${doctorName}`,
+          `Специальность: ${doctor.specialty?.name ?? "не указана"}`,
+          `Желаемая дата приёма: ${desiredDate}`,
+          `Имя пациента: ${[firstName.trim(), middleName?.trim()].filter(Boolean).join(" ")}`,
+          `Телефон: ${patientPhone.trim()}`,
+          `Дата рождения: ${birthDate}`,
+          `Email пациента: ${patientEmail || "не указан"}`,
+          `Комментарий: ${comment?.trim() || "нет"}`,
+        ].join("\n"),
+      });
+    } catch (error) {
+      request.log.error({ err: error }, "Failed to send appointment request email");
+      return reply.code(502).send({
+        message: "Не удалось отправить заявку. Попробуйте ещё раз позже.",
+      });
+    } finally {
+      transport.close();
+    }
+
+    return reply.code(201).send({
+      message: "Данные отправлены на почту. Мы вам перезвоним!",
+    });
+  },
+);
+
 app.post<{ Body: CreateAppointmentBody }>(
   "/api/appointments",
+  {
+    config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
+  },
   async (request, reply) => {
     let userId: string | null = null;
     if (request.cookies[AUTH_COOKIE_NAME]) {
@@ -530,7 +1099,14 @@ app.post<{ Body: CreateAppointmentBody }>(
       patientPhone,
       patientEmail,
       serviceId,
+      consentAccepted,
     } = request.body;
+
+    if (!userId && consentAccepted !== true) {
+      return reply.code(400).send({
+        message: "Необходимо согласие на обработку персональных данных",
+      });
+    }
 
     const parsedStaffId = Number(staffId);
     if (!Number.isSafeInteger(parsedStaffId) || parsedStaffId < 1) {
@@ -565,6 +1141,13 @@ app.post<{ Body: CreateAppointmentBody }>(
         .send({ message: "patientName and patientPhone are required" });
     }
 
+    const userConsent = userId
+      ? await prisma.user.findUnique({
+          where: { id: userId },
+          select: { consentGivenAt: true, consentVersion: true },
+        })
+      : null;
+
     const appointment = await prisma.appointment.create({
       data: {
         staffId: parsedStaffId,
@@ -577,6 +1160,12 @@ app.post<{ Body: CreateAppointmentBody }>(
         patientEmail: patientEmail ?? null,
         serviceId: serviceId ?? null,
         userId,
+        consentGivenAt: userId
+          ? (userConsent?.consentGivenAt ?? null)
+          : new Date(),
+        consentVersion: userId
+          ? (userConsent?.consentVersion ?? null)
+          : CONSENT_VERSION,
       },
       include: {
         staff: {
@@ -613,6 +1202,7 @@ app.post<{ Body: CreateAppointmentBody }>(
     });
   },
 );
+
 
 app.get<{ Params: { id: string }; Querystring: { date: string } }>(
   "/api/doctors/:id/slots",
@@ -699,6 +1289,51 @@ interface PriceSectionNode {
   items: PriceItemNode[];
   children: PriceSectionNode[];
 }
+
+app.patch<{ Params: { id: string }; Body: { price?: number | null } }>(
+  "/api/price-list-items/:id/price",
+  { preHandler: [authenticate, requireAdmin] },
+  async (request, reply) => {
+    const price = request.body?.price;
+    if (price === undefined) {
+      return reply.code(400).send({ message: "Укажите новую цену" });
+    }
+    if (
+      price !== null &&
+      (typeof price !== "number" ||
+        !Number.isFinite(price) ||
+        price < 0 ||
+        price > 9_999_999_999.99 ||
+        Math.abs(price * 100 - Math.round(price * 100)) > 1e-7)
+    ) {
+      return reply.code(400).send({
+        message: "Цена должна быть числом от 0 до 9 999 999 999,99 с точностью до копеек",
+      });
+    }
+
+    try {
+      const item = await prisma.priceListItem.update({
+        where: { id: request.params.id },
+        data: { price },
+        select: { id: true, price: true },
+      });
+      return {
+        id: item.id,
+        price: item.price === null ? null : Number(item.price),
+      };
+    } catch (error) {
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === "P2025"
+      ) {
+        return reply.code(404).send({ message: "Позиция прейскуранта не найдена" });
+      }
+      throw error;
+    }
+  },
+);
 
 app.get("/api/price-lists", async () => {
   return prisma.priceList.findMany({
@@ -801,24 +1436,7 @@ app.get<{ Params: { slug: string } }>(
 
 const start = async () => {
   try {
-    validateEnv();
-
-    await app.register(cors, {
-      origin: "http://localhost:5173",
-      methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-      allowedHeaders: ["Content-Type", "Authorization"],
-      credentials: true,
-    });
-
-    await app.register(cookie);
-    await app.register(fastifyJwt, {
-      secret: env.JWT_SECRET,
-      cookie: {
-        cookieName: AUTH_COOKIE_NAME,
-        signed: false,
-      },
-    });
-
+    await ensureAdminAccount();
     await app.listen({ port: env.PORT, host: env.HOST });
     const address = app.server.address() as { address: string; port: number };
     app.log.info(`Server running on http://${address.address}:${address.port}`);

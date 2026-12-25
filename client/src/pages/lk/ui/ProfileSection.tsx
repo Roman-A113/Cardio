@@ -14,18 +14,6 @@ export function ProfileSection({ initial, onError }: Props) {
             <h3>Данные профиля</h3>
             <form onSubmit={save}>
                 <label>
-                    Фамилия
-                    <input
-                        type="text"
-                        autoComplete="family-name"
-                        maxLength={100}
-                        value={profile.lastName}
-                        onChange={(event) =>
-                            setProfile({ ...profile, lastName: event.target.value })
-                        }
-                    />
-                </label>
-                <label>
                     Имя
                     <input
                         type="text"

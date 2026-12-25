@@ -2,18 +2,35 @@ import type { PriceListDetail, PriceSection } from "@/entities/price-list";
 import { CheckUpPackage } from "./CheckUpPackage";
 import { PriceTable } from "./PriceTable";
 
-function SectionContent({ section }: { section: PriceSection }) {
+type SectionContentProps = {
+  section: PriceSection;
+  isAdmin: boolean;
+  onPriceSave: (id: string, price: number | null) => Promise<void>;
+};
+
+function SectionContent({ section, isAdmin, onPriceSave }: SectionContentProps) {
   const services = section.items.filter((item) => item.kind === "SERVICE");
   const packages = section.items.filter((item) => item.kind === "PACKAGE");
 
   return (
     <>
-      {services.length > 0 && <PriceTable items={services} />}
+      {services.length > 0 && (
+        <PriceTable
+          items={services}
+          isAdmin={isAdmin}
+          onPriceSave={onPriceSave}
+        />
+      )}
 
       {packages.length > 0 && (
         <div className="price-packages">
           {packages.map((pkg) => (
-            <CheckUpPackage key={pkg.id} item={pkg} />
+            <CheckUpPackage
+              key={pkg.id}
+              item={pkg}
+              isAdmin={isAdmin}
+              onPriceSave={onPriceSave}
+            />
           ))}
         </div>
       )}
@@ -21,7 +38,11 @@ function SectionContent({ section }: { section: PriceSection }) {
       {section.children.map((child) => (
         <section key={child.id} className="price-subsection">
           <h3 className="price-subsection__title">{child.name}</h3>
-          <SectionContent section={child} />
+          <SectionContent
+            section={child}
+            isAdmin={isAdmin}
+            onPriceSave={onPriceSave}
+          />
         </section>
       ))}
     </>
@@ -57,9 +78,11 @@ function formatCountLabel(section: PriceSection, count: number): string {
 
 type Props = {
   priceList: PriceListDetail;
+  isAdmin: boolean;
+  onPriceSave: (id: string, price: number | null) => Promise<void>;
 };
 
-export function PriceListAccordion({ priceList }: Props) {
+export function PriceListAccordion({ priceList, isAdmin, onPriceSave }: Props) {
   return (
     <div className="price-list">
       {priceList.sections.map((section, index) => (
@@ -71,7 +94,11 @@ export function PriceListAccordion({ priceList }: Props) {
             </span>
           </summary>
           <div className="price-section__body">
-            <SectionContent section={section} />
+            <SectionContent
+              section={section}
+              isAdmin={isAdmin}
+              onPriceSave={onPriceSave}
+            />
           </div>
         </details>
       ))}

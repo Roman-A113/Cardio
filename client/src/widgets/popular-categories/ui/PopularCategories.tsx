@@ -5,11 +5,11 @@ import "./PopularCategories.css";
 
 const PopularServices: React.FC = () => {
   const services = [
-    { title: "Услуги", icon: "/images/stetoscope.jpeg", path: ROUTES.services },
+    { title: "Услуги", icon: "/images/stetoscope.jpeg", path: ROUTES.priceList },
     {
-      title: "Виды медицинской помощи",
+      title: "Контактная информация",
       icon: "/images/hospital.jpeg",
-      path: ROUTES.medicalCareTypes,
+      path: ROUTES.contacts,
     },
     { title: "Специалисты", icon: "/images/specialists.jpeg", path: ROUTES.specialists },
     {

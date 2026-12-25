@@ -2,6 +2,7 @@ import { request } from "@/shared/api";
 import type {
     Appointment,
     CreateAppointmentDto,
+    CreateAppointmentRequestDto,
     DoctorSlot,
 } from "../model/types.ts";
 
@@ -19,6 +20,12 @@ export const getAppointments = (params?: {
 
 export const createAppointment = (body: CreateAppointmentDto) =>
     request<Appointment>("/api/appointments", {
+        method: "POST",
+        body: JSON.stringify(body),
+    });
+
+export const createAppointmentRequest = (body: CreateAppointmentRequestDto) =>
+    request<{ message: string }>("/api/appointment-requests", {
         method: "POST",
         body: JSON.stringify(body),
     });

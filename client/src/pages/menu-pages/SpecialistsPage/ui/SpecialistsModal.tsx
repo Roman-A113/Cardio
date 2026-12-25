@@ -4,12 +4,22 @@ import SpecialistProfile from "./SpecialistProfile.tsx";
 
 interface SpecialistsModalProps {
   specialist: Specialist;
+  isAdmin: boolean;
+  isDeleting: boolean;
+  managementError: string;
   onClose: () => void;
+  onEdit: (specialist: Specialist) => void;
+  onDelete: (specialist: Specialist) => void;
 }
 
 const SpecialistsModal: React.FC<SpecialistsModalProps> = ({
   specialist,
+  isAdmin,
+  isDeleting,
+  managementError,
   onClose,
+  onEdit,
+  onDelete,
 }) => {
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -53,6 +63,25 @@ const SpecialistsModal: React.FC<SpecialistsModalProps> = ({
         </button>
         <div className="specialists-modal__content">
           <SpecialistProfile specialist={specialist} />
+          {isAdmin && (
+            <div className="specialist-admin-actions">
+              {managementError && (
+                <p className="specialists-message--error" role="alert">
+                  {managementError}
+                </p>
+              )}
+              <button type="button" onClick={() => onEdit(specialist)}>
+                Редактировать
+              </button>
+              <button
+                type="button"
+                onClick={() => onDelete(specialist)}
+                disabled={isDeleting}
+              >
+                {isDeleting ? "Удаляем…" : "Удалить"}
+              </button>
+            </div>
+          )}
         </div>
       </section>
     </div>

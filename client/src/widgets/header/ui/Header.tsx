@@ -1,10 +1,23 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {ROUTES} from "@/shared/routes";
 import { SiteSearchBox } from "@/features/site-search";
+import { useAuth } from "@/features/auth";
 import "./Header.css";
 
 const Header: React.FC = () => {
+  const {user, loading, logout} = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate(ROUTES.home);
+    } catch {
+      // если выйти не удалось, остаёмся на текущей странице
+    }
+  };
+
   return (
     <header className="header">
       <div className="header-top">
@@ -77,9 +90,25 @@ const Header: React.FC = () => {
             <Link to={ROUTES.appointment} className="btn btn-primary">
               Записаться
             </Link>
-            <Link to={ROUTES.lk} className="btn btn-outline">
-              Личный кабинет
-            </Link>
+            {!loading && user && (
+              <>
+                <Link to={ROUTES.lk} className="auth-user-link">
+                  {user.firstName || user.email}
+                </Link>
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  onClick={handleLogout}
+                >
+                  Выйти
+                </button>
+              </>
+            )}
+            {!loading && !user && (
+              <Link to={ROUTES.auth} className="btn btn-outline">
+                Войти
+              </Link>
+            )}
           </div>
         </div>
       </div>

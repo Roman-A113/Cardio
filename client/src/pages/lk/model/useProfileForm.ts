@@ -1,11 +1,13 @@
 import { useState, type SubmitEvent } from "react";
 import type { ProfileFormState } from "./useAccount.ts";
 import {updateProfile} from "@/entities/user";
+import { useAuth } from "@/features/auth";
 
 export function useProfileForm(
     initial: ProfileFormState,
     onError: (msg: string) => void,
 ) {
+    const {updateUser} = useAuth();
     const [profile, setProfile] = useState<ProfileFormState>(initial);
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState("");
@@ -17,10 +19,10 @@ export function useProfileForm(
         setMessage("");
         try {
             const { user } = await updateProfile(profile);
+            updateUser(user);
             setProfile({
                 firstName: user.firstName ?? "",
                 middleName: user.middleName ?? "",
-                lastName: user.lastName ?? "",
                 phone: user.phone ?? "",
             });
             setMessage("Данные профиля сохранены.");
