@@ -58,6 +58,47 @@ try {
 
 const DUMMY_PASSWORD_HASH = await argon2.hash("timing-protection-dummy");
 
+const ensureAdminAccount = async () => {
+  const email = env.ADMIN_EMAIL.trim().toLowerCase();
+  const existing = await prisma.user.findUnique({
+    where: { email },
+    select: { id: true, role: true },
+  });
+
+  if (existing?.role === "ADMIN") {
+    app.log.info("Admin account already exists");
+    return;
+  }
+
+  const passwordHash = await argon2.hash(env.ADMIN_PASSWORD);
+
+  if (existing) {
+    await prisma.user.update({
+      where: { id: existing.id },
+      data: {
+        passwordHash,
+        role: "ADMIN",
+        failedLoginAttempts: 0,
+        lockedUntil: null,
+        lastFailedLoginAt: null,
+      },
+      select: { id: true },
+    });
+    app.log.info("Existing account promoted to admin from environment");
+    return;
+  }
+
+  await prisma.user.create({
+    data: {
+      email,
+      passwordHash,
+      role: "ADMIN",
+    },
+    select: { id: true },
+  });
+  app.log.info("Admin account created from environment");
+};
+
 app.get("/", async () => {
   return "Hello, World!";
 });
@@ -1107,6 +1148,7 @@ app.get<{ Params: { slug: string } }>(
 
 const start = async () => {
   try {
+    await ensureAdminAccount();
     await app.listen({ port: env.PORT, host: env.HOST });
     const address = app.server.address() as { address: string; port: number };
     app.log.info(`Server running on http://${address.address}:${address.port}`);

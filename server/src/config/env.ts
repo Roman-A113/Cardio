@@ -8,6 +8,8 @@ export const env = {
   PORT: Number(process.env.PORT ?? 3000),
   DATABASE_URL: process.env.DATABASE_URL ?? "",
   JWT_SECRET: process.env.JWT_SECRET ?? "",
+  ADMIN_EMAIL: process.env.ADMIN_EMAIL ?? "",
+  ADMIN_PASSWORD: process.env.ADMIN_PASSWORD ?? "",
   SMTP_HOST: process.env.SMTP_HOST ?? "smtp.mail.ru",
   SMTP_PORT: Number(process.env.SMTP_PORT ?? 465),
   SMTP_SECURE: process.env.SMTP_SECURE !== "false",
@@ -24,5 +26,8 @@ export const validateEnv = () => {
   }
   if (!env.JWT_SECRET) {
     throw new Error("JWT_SECRET is required");
+  }
+  if (!env.ADMIN_EMAIL || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(env.ADMIN_EMAIL)) {
+    throw new Error("ADMIN_EMAIL must be a valid email address");
   }
 };
