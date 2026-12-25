@@ -1,3 +1,5 @@
+import { updatePriceListItemPrice } from "@/entities/price-list";
+import { useAuth } from "@/features/auth";
 import { usePriceLists } from "../model/usePriceLists";
 import { PriceListAccordion } from "./PriceListAccordion";
 import { PriceListSwitch } from "./PriceListSwitch";
@@ -13,6 +15,13 @@ export default function PriceListPage() {
     error,
     retry,
   } = usePriceLists();
+  const { user } = useAuth();
+  const isAdmin = user?.role === "ADMIN";
+
+  const savePrice = async (id: string, price: number | null) => {
+    await updatePriceListItemPrice(id, price);
+    retry();
+  };
 
   return (
     <section className="price-list-page">
@@ -49,7 +58,11 @@ export default function PriceListPage() {
         )}
 
         {!isLoading && !error && priceList && (
-          <PriceListAccordion priceList={priceList} />
+          <PriceListAccordion
+            priceList={priceList}
+            isAdmin={isAdmin}
+            onPriceSave={savePrice}
+          />
         )}
       </div>
     </section>

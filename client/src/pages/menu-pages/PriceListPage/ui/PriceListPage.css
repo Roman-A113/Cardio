@@ -243,6 +243,76 @@
   font-weight: var(--font-weight-medium);
 }
 
+.editable-price {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.editable-price__display {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.editable-price__button,
+.editable-price__actions button {
+  padding: 4px 8px;
+  border: 1px solid var(--color-coral);
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--color-coral);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+}
+
+.editable-price__button:hover,
+.editable-price__actions button[type="submit"] {
+  background: var(--color-coral);
+  color: var(--color-text-inverse);
+}
+
+.editable-price__form {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+
+.editable-price__input-label input {
+  width: 138px;
+  padding: 6px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xs);
+  font: inherit;
+  font-size: var(--font-size-sm);
+}
+
+.editable-price__input-label input:focus {
+  border-color: var(--color-coral);
+  outline: 2px solid rgb(var(--color-coral-rgb) / 18%);
+}
+
+.editable-price__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.editable-price__actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.editable-price__error {
+  max-width: 220px;
+  color: var(--color-danger);
+  font-size: var(--font-size-xs);
+  white-space: normal;
+}
+
 .price-packages {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));

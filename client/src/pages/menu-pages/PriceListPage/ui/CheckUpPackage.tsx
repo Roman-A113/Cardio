@@ -1,16 +1,26 @@
 import type { PriceListItem } from "@/entities/price-list";
-import { formatPrice } from "../lib/formatPrice";
+import { EditablePrice } from "./EditablePrice";
 
 type Props = {
   item: PriceListItem;
+  isAdmin: boolean;
+  onPriceSave: (id: string, price: number | null) => Promise<void>;
 };
 
-export function CheckUpPackage({ item }: Props) {
+export function CheckUpPackage({ item, isAdmin, onPriceSave }: Props) {
   return (
     <article className="price-package">
       <div className="price-package__header">
         <h3 className="price-package__name">{item.name}</h3>
-        <span className="price-package__price">{formatPrice(item.price)}</span>
+        <span className="price-package__price">
+          <EditablePrice
+            id={item.id}
+            name={item.name}
+            price={item.price}
+            isAdmin={isAdmin}
+            onSave={onPriceSave}
+          />
+        </span>
       </div>
 
       {item.components.length > 0 && (

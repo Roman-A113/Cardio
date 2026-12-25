@@ -1290,6 +1290,51 @@ interface PriceSectionNode {
   children: PriceSectionNode[];
 }
 
+app.patch<{ Params: { id: string }; Body: { price?: number | null } }>(
+  "/api/price-list-items/:id/price",
+  { preHandler: [authenticate, requireAdmin] },
+  async (request, reply) => {
+    const price = request.body?.price;
+    if (price === undefined) {
+      return reply.code(400).send({ message: "Укажите новую цену" });
+    }
+    if (
+      price !== null &&
+      (typeof price !== "number" ||
+        !Number.isFinite(price) ||
+        price < 0 ||
+        price > 9_999_999_999.99 ||
+        Math.abs(price * 100 - Math.round(price * 100)) > 1e-7)
+    ) {
+      return reply.code(400).send({
+        message: "Цена должна быть числом от 0 до 9 999 999 999,99 с точностью до копеек",
+      });
+    }
+
+    try {
+      const item = await prisma.priceListItem.update({
+        where: { id: request.params.id },
+        data: { price },
+        select: { id: true, price: true },
+      });
+      return {
+        id: item.id,
+        price: item.price === null ? null : Number(item.price),
+      };
+    } catch (error) {
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === "P2025"
+      ) {
+        return reply.code(404).send({ message: "Позиция прейскуранта не найдена" });
+      }
+      throw error;
+    }
+  },
+);
+
 app.get("/api/price-lists", async () => {
   return prisma.priceList.findMany({
     where: { isActive: true },

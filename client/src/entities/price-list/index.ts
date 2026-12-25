@@ -5,4 +5,8 @@ export type {
   PriceSection,
   PriceItemKind,
 } from "./model/types";
-export { getPriceList, getPriceLists } from "./api";
+export {
+  getPriceList,
+  getPriceLists,
+  updatePriceListItemPrice,
+} from "./api";
