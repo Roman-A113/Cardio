@@ -178,8 +178,7 @@
 
 .specialist-card:hover,
 .specialist-card:focus-visible {
-  border-color: var(--color-creamy);
-  background-color: var(--color-creamy);
+  border-color: var(--color-coral);
 }
 
 .specialist-card__name {
