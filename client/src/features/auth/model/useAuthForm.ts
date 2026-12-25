@@ -34,7 +34,7 @@ export function useAuthForm() {
                 await login(email, password);
             }
             await refresh();
-            navigate(ROUTES.lk, {replace: true});
+            navigate(ROUTES.home, {replace: true});
         } catch (requestError) {
             setError(
                 requestError instanceof Error
