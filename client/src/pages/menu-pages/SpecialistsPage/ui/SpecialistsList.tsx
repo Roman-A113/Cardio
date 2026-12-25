@@ -17,9 +17,11 @@ interface SpecialistsListProps {
   isLoading: boolean;
   loadError: string;
   specialtiesError: string;
+  isAdmin: boolean;
   onSearchChange: (search: string) => void;
   onGroupChange: (group: SpecialistGroup) => void;
   onSpecialtyChange: (specialtyId: string) => void;
+  onCreate: () => void;
   onSelect: (specialist: Specialist) => void;
   onRetry: () => void;
 }
@@ -33,14 +35,27 @@ const SpecialistsList: React.FC<SpecialistsListProps> = ({
   isLoading,
   loadError,
   specialtiesError,
+  isAdmin,
   onSearchChange,
   onGroupChange,
   onSpecialtyChange,
+  onCreate,
   onSelect,
   onRetry,
 }) => (
   <>
-    <h1>Специалисты</h1>
+    <div className="specialists-page__heading">
+      <h1>Специалисты</h1>
+      {isAdmin && (
+        <button
+          className="specialists-admin-button"
+          type="button"
+          onClick={onCreate}
+        >
+          + Добавить специалиста
+        </button>
+      )}
+    </div>
     <input
       className="specialists-search"
       type="search"

@@ -6,6 +6,7 @@ import argon2 from "argon2";
 import nodemailer from "nodemailer";
 import "dotenv/config";
 import cors from "@fastify/cors";
+import type { Prisma } from "./generated/client.js";
 import { env, validateEnv } from "./config/env.js";
 import {
   CONSENT_VERSION,
@@ -108,6 +109,12 @@ const authenticate = async (request: FastifyRequest, reply: FastifyReply) => {
     await request.jwtVerify();
   } catch {
     return reply.code(401).send({ message: "Требуется вход в аккаунт" });
+  }
+};
+
+const requireAdmin = async (request: FastifyRequest, reply: FastifyReply) => {
+  if (request.user.role !== "ADMIN") {
+    return reply.code(403).send({ message: "Недостаточно прав" });
   }
 };
 
@@ -438,6 +445,22 @@ interface StaffQuery {
   specialtyId?: string;
 }
 
+interface MedicalStaffMutationBody {
+  staffType?: string;
+  lastName?: string;
+  firstName?: string;
+  middleName?: string | null;
+  employmentType?: string;
+  position?: string;
+  education?: string | null;
+  certificate?: string | null;
+  category?: string | null;
+  experienceYears?: number | null;
+  photoUrl?: string | null;
+  specialtyId?: number | null;
+  departmentId?: number | null;
+}
+
 interface CreateAppointmentBody {
   staffId: number;
   scheduledAt: string;
@@ -532,6 +555,11 @@ const getMedicalStaff = async (staffType: StaffType, filters: StaffFilters) => {
 
   return staff.map((doctor) => ({
     id: String(doctor.id),
+    staffType: doctor.staffType,
+    employmentType: doctor.employmentType,
+    specialtyId: doctor.specialtyId,
+    departmentId: doctor.departmentId,
+    experienceYears: doctor.experienceYears,
     group:
       doctor.staffType === "DOCTOR" ? "Врачи" : "Средний медицинский персонал",
     lastName: doctor.lastName,
@@ -570,6 +598,221 @@ const registerMedicalStaffRoute = (path: string, staffType: StaffType) => {
 registerMedicalStaffRoute("/api/medical-staff", "ALL");
 registerMedicalStaffRoute("/api/doctors", "DOCTOR");
 registerMedicalStaffRoute("/api/nurses", "NURSE");
+
+const parseMedicalStaffBody = (
+  body: MedicalStaffMutationBody | undefined,
+): { data?: Prisma.MedicalStaffUncheckedCreateInput; message?: string } => {
+  if (!body || typeof body !== "object") {
+    return { message: "Некорректные данные специалиста" };
+  }
+
+  if (body.staffType !== "DOCTOR" && body.staffType !== "NURSE") {
+    return { message: "Выберите категорию специалиста" };
+  }
+  if (body.employmentType !== "MAIN" && body.employmentType !== "PART_TIME") {
+    return { message: "Выберите вид работы" };
+  }
+
+  const firstName = body.firstName;
+  const lastName = body.lastName;
+  const position = body.position;
+  if (
+    typeof firstName !== "string" ||
+    !firstName.trim() ||
+    firstName.trim().length > 100 ||
+    typeof lastName !== "string" ||
+    !lastName.trim() ||
+    lastName.trim().length > 100 ||
+    typeof position !== "string" ||
+    !position.trim() ||
+    position.trim().length > 255
+  ) {
+    return { message: "Заполните имя, фамилию и должность специалиста" };
+  }
+
+  const optionalTextFields = [
+    [body.middleName, 100],
+    [body.education, Number.POSITIVE_INFINITY],
+    [body.certificate, Number.POSITIVE_INFINITY],
+    [body.category, Number.POSITIVE_INFINITY],
+    [body.photoUrl, 500],
+  ] as const;
+  if (
+    optionalTextFields.some(
+      ([value, maxLength]) =>
+        value !== undefined &&
+        value !== null &&
+        (typeof value !== "string" || value.length > maxLength),
+    )
+  ) {
+    return { message: "Проверьте дополнительные данные специалиста" };
+  }
+
+  for (const [field, id] of [
+    ["specialtyId", body.specialtyId],
+    ["departmentId", body.departmentId],
+  ] as const) {
+    if (
+      id !== undefined &&
+      id !== null &&
+      (!Number.isSafeInteger(id) || id < 1)
+    ) {
+      return { message: `Некорректное значение поля ${field}` };
+    }
+  }
+  if (
+    body.experienceYears !== undefined &&
+    body.experienceYears !== null &&
+    (!Number.isSafeInteger(body.experienceYears) ||
+      body.experienceYears < 0 ||
+      body.experienceYears > 100)
+  ) {
+    return { message: "Стаж должен быть целым числом от 0 до 100" };
+  }
+
+  return {
+    data: {
+      staffType: body.staffType,
+      lastName: lastName.trim(),
+      firstName: firstName.trim(),
+      middleName: body.middleName?.trim() || null,
+      employmentType: body.employmentType,
+      position: position.trim(),
+      education: body.education?.trim() || null,
+      certificate: body.certificate?.trim() || null,
+      category: body.category?.trim() || null,
+      experienceYears: body.experienceYears ?? null,
+      photoUrl: body.photoUrl?.trim() || null,
+      specialtyId: body.specialtyId ?? null,
+      departmentId: body.departmentId ?? null,
+    },
+  };
+};
+
+const validateMedicalStaffRelations = async (
+  data: Prisma.MedicalStaffUncheckedCreateInput,
+) => {
+  if (
+    data.specialtyId !== null &&
+    !(await prisma.specialty.findUnique({ where: { id: data.specialtyId } }))
+  ) {
+    return "Выбранная специальность не найдена";
+  }
+  if (
+    data.departmentId !== null &&
+    !(await prisma.department.findUnique({ where: { id: data.departmentId } }))
+  ) {
+    return "Выбранное подразделение не найдено";
+  }
+  return null;
+};
+
+app.post<{ Body: MedicalStaffMutationBody }>(
+  "/api/medical-staff",
+  { preHandler: [authenticate, requireAdmin] },
+  async (request, reply) => {
+    const parsed = parseMedicalStaffBody(request.body);
+    if (!parsed.data) {
+      return reply.code(400).send({ message: parsed.message });
+    }
+
+    const relationError = await validateMedicalStaffRelations(parsed.data);
+    if (relationError) {
+      return reply.code(400).send({ message: relationError });
+    }
+
+    const specialist = await prisma.medicalStaff.create({
+      data: parsed.data,
+      select: { id: true },
+    });
+    return reply.code(201).send({ id: specialist.id });
+  },
+);
+
+app.put<{
+  Params: { id: string };
+  Body: MedicalStaffMutationBody;
+}>(
+  "/api/medical-staff/:id",
+  { preHandler: [authenticate, requireAdmin] },
+  async (request, reply) => {
+    const id = Number(request.params.id);
+    if (!Number.isSafeInteger(id) || id < 1) {
+      return reply.code(400).send({ message: "Некорректный ID специалиста" });
+    }
+
+    const parsed = parseMedicalStaffBody(request.body);
+    if (!parsed.data) {
+      return reply.code(400).send({ message: parsed.message });
+    }
+
+    const relationError = await validateMedicalStaffRelations(parsed.data);
+    if (relationError) {
+      return reply.code(400).send({ message: relationError });
+    }
+
+    try {
+      await prisma.medicalStaff.update({
+        where: { id },
+        data: parsed.data,
+      });
+      return { message: "Данные специалиста сохранены" };
+    } catch (error) {
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === "P2025"
+      ) {
+        return reply.code(404).send({ message: "Специалист не найден" });
+      }
+      throw error;
+    }
+  },
+);
+
+app.delete<{ Params: { id: string } }>(
+  "/api/medical-staff/:id",
+  { preHandler: [authenticate, requireAdmin] },
+  async (request, reply) => {
+    const id = Number(request.params.id);
+    if (!Number.isSafeInteger(id) || id < 1) {
+      return reply.code(400).send({ message: "Некорректный ID специалиста" });
+    }
+
+    try {
+      await prisma.medicalStaff.delete({ where: { id } });
+      return { message: "Специалист удалён" };
+    } catch (error) {
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === "P2025"
+      ) {
+        return reply.code(404).send({ message: "Специалист не найден" });
+      }
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === "P2003"
+      ) {
+        return reply.code(409).send({
+          message: "Нельзя удалить специалиста, у которого есть записи на приём",
+        });
+      }
+      throw error;
+    }
+  },
+);
+
+app.get("/api/departments", async () =>
+  prisma.department.findMany({
+    select: { id: true, name: true },
+    orderBy: { name: "asc" },
+  }),
+);
 
 app.get<{ Querystring: { staffType?: string } }>(
   "/api/specialties",
