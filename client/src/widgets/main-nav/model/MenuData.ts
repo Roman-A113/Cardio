@@ -19,7 +19,7 @@ const aboutInstitute: MenuItem = {
     { title: "Структура" },
     { title: "Специалисты", path: ROUTES.specialists },
     { title: "Контролирующие органы", path: ROUTES.controllingAuthorities },
-    { title: "Противодействие коррупции" },
+    { title: "Противодействие коррупции", path: ROUTES.antiCorruption },
     { title: "Профилактика терроризма" },
     { title: "Вакансии", path: ROUTES.vacancies },
   ],

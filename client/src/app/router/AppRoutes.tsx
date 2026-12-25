@@ -20,6 +20,7 @@ import LKPage from "@/pages/lk";
 import SearchResultPage from "@/pages/search";
 import NotFoundPage from "@/pages/not-found";
 import ContactsPage from "@/pages/menu-pages/contacts";
+import AntiCorruptionPage from "@/pages/menu-pages/AntiCorruptionPage";
 
 export function AppRoutes() {
     return (
@@ -43,6 +44,7 @@ export function AppRoutes() {
             <Route path={ROUTES.auth} element={<AuthPage/>}/>
             <Route path={ROUTES.lk} element={<LKPage/>}/>
             <Route path={ROUTES.search} element={<SearchResultPage/>}/>
+            <Route path={ROUTES.antiCorruption} element={<AntiCorruptionPage/>}/>
             <Route path="*" element={<NotFoundPage/>}/>
         </Routes>
 

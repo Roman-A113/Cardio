@@ -3,6 +3,7 @@ export const ROUTES = {
     history: "/history",
     mission: "/missiya",
     controllingAuthorities: "/kontroliruyushchie-organy",
+    antiCorruption: "/anti-corruption",
     vacancies: "/vakansii",
     appointmentRules: "/pravila-zapisi-na-priem",
     hospitalization: "/gospitalizatsiya-ot-a-do-ya",
