@@ -8,6 +8,7 @@ export const env = {
   PORT: Number(process.env.PORT ?? 3000),
   DATABASE_URL: process.env.DATABASE_URL ?? "",
   JWT_SECRET: process.env.JWT_SECRET ?? "",
+  TRUST_PROXY: process.env.TRUST_PROXY === "true",
 };
 
 export const validateEnv = () => {

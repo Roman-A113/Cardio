@@ -46,6 +46,36 @@
   outline: 2px solid rgb(128 94 160 / 18%);
 }
 
+.auth-card__password {
+  position: relative;
+}
+
+.auth-card__password input {
+  padding-right: 44px;
+}
+
+.auth-card__password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.auth-card__password-toggle:hover,
+.auth-card__password-toggle:focus-visible {
+  color: var(--color-text);
+}
+
 .auth-card__submit {
   min-height: 46px;
   border-radius: var(--radius-md);
